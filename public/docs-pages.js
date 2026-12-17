@@ -34,17 +34,17 @@ Paying someone one cent at a time is impossible with a bank or a card, because t
 ['how', 'Start here', 'How it works', 'workflow', 'One campaign, from the first dollar to the last payment.', `
 ## Follow one campaign
 
-Say Kemi wants people to react to her new song. This is what happens, with real numbers.
+Say Emma wants people to react to her new song. This is what happens, with real numbers.
 
-1. **Kemi adds money.** She puts $54 in her wallet and starts a campaign: $1.00 per 1,000 views, 10 people.
+1. **Emma adds money.** She puts $54 in her wallet and starts a campaign: $1.00 per 1,000 views, 10 people.
 2. **$54 is set aside.** $50 of it is for creators. $4 is Grevit’s 8% fee, and it’s only taken on money that really gets paid.
-3. **Ada takes a spot.** $5 of the budget is now held for her. She has 24 hours to add her video.
-4. **Ada films and posts.** An automatic check watches the video and compares it with what Kemi asked for. It passes, so it goes on Ada’s YouTube.
-5. **People watch.** At 3,000 views Ada has earned $3.00.
+3. **Sarah takes a spot.** $5 of the budget is now held for her. She has 24 hours to add her video.
+4. **Sarah films and posts.** An automatic check watches the video and compares it with what Emma asked for. It passes, so it goes on Sarah’s YouTube.
+5. **People watch.** At 3,000 views Sarah has earned $3.00.
 6. **60¢ is already hers.** That’s 20¢ for each 1,000 views, paid in small pieces while people watched.
-7. **$2.40 is locked for her.** It can’t go to anyone else, and Kemi can’t take it back by changing her mind.
+7. **$2.40 is locked for her.** It can’t go to anyone else, and Emma can’t take it back by changing her mind.
 8. **3 days later the views are checked again.** They’re still there, so the $2.40 is released.
-9. **Ada withdraws.** She sends her money to any Fiber wallet.
+9. **Sarah withdraws.** She sends her money to any Fiber wallet.
 
 ${split(20, 80, '<b>$0.60</b> paid while people watched', '<b>$2.40</b> locked, then released')}
 

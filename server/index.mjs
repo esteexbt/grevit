@@ -175,7 +175,8 @@ const server = createServer(async (req, res) => {
   }
 })
 // Sample campaigns, so the app is never empty. Every one is labelled as a sample on screen.
-const samples = [['Kemi Sole', 'My new single, “Run It Back”', 'Dance, sing along or just react to the chorus.\n15 to 40 seconds, with the song playing.', 1.5], ['Bayo’s Kitchen', 'Try our pepper sauce', 'Put it on anything and say what you really think.\nShow the bottle once.', 1], ['Lantern', 'The study app that nags you', 'Show how you study, and where the app helps or annoys you.\n20 to 45 seconds.', .75], ['Ada plays late', 'Guess how this boss fight ends', 'Watch the clip, then film your guess and your reaction.', 2]]
+const samples = [['Emma Lane', 'My new single, “Run It Back”', 'Dance, sing along or just react to the chorus.\n15 to 40 seconds, with the song playing.', 1.5], ['Mike’s Kitchen', 'Try our pepper sauce', 'Put it on anything and say what you really think.\nShow the bottle once.', 1], ['Lantern', 'The study app that nags you', 'Show how you study, and where the app helps or annoys you.\n20 to 45 seconds.', .75], ['Jack plays late', 'Guess how this boss fight ends', 'Watch the clip, then film your guess and your reaction.', 2]]
+for (const [host, title] of samples) store.run("UPDATE campaigns SET host=? WHERE owner='house' AND title=?", host, title)
 store.run(`UPDATE campaigns SET status='closed' WHERE owner='house' AND title NOT IN (${samples.map(() => '?').join()})`, ...samples.map(s => s[1]))
 let online = true, exit = false, room = 0 // room: the most dollars one payment can bring in right now
 async function checkUp() {
