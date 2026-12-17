@@ -33,15 +33,15 @@ Anyone can look around and try the samples as a guest. A guest is a random key i
 - `server/engine.mjs`: reads views, pays, locks and does the final check.
 - `server/money.mjs`: talks to the two Fiber nodes. Also holds practice mode.
 - `server/views.mjs`: reads view counts from YouTube, and holds the sample videos.
-- `server/accounts.mjs`: guests, signing in with Google, and signing out.
+- `server/accounts.mjs`: guests, signing in, and signing out. `server/google.mjs`: the trip to Google and back, used for signing in and for posting.
 - `public/say.js`: the pop-up that asks before something that can’t be undone, and the notes that slide in at the top.
 - `public/photo.js`: choosing and cropping a profile picture. `server/accounts.mjs` keeps it.
 - `server/check.mjs`: asks Gemini whether a video does what the host asked for.
-- `server/post.mjs`: signing in with Google and posting to YouTube. `server/films.mjs`: what happens to a film between the two, and deleting it after.
-- `server/store.mjs`: the database. `server/index.mjs`: the web server. `server/config.mjs`: every number you may want to change.
+- `server/post.mjs`: posting to YouTube. `server/films.mjs`: what happens to a film between the two, and deleting it after.
+- `server/store.mjs`: the database. `server/index.mjs`: the web server. `server/config.mjs`: every number you may want to change. The pages get the fee, the 20 cents and the $2 from there too.
 - `tools/fiber.mjs`: downloads Fiber, makes the two wallets and opens the channel. Keys live in `nodes/`, which is never committed.
 - `tools/online.mjs`: putting Grevit online. `Dockerfile` and `railway.json` say how the server is built, and `tools/server.mjs` runs the app and Fiber together there.
-- `public/app.js`: the screens. `public/studio.js`: the screen for adding and posting a video. `public/theme.js`: light and dark mode. `public/art.js`: the pixel covers. `public/style.css`: the look, with brand colours and font at the top. The name is `NAME` in `server/index.mjs` and the title in `public/index.html`.
+- `public/app.js`: the screens. `public/wallet.js`: the pop-ups for adding and withdrawing money. `public/chart.js`: the charts. `public/kit.js`: small helpers every page uses. `public/reels.js`: the three videos on the sign-in page. `public/studio.js`: the screen for adding and posting a video. `public/theme.js`: light and dark mode. `public/art.js`: the pixel covers. `public/style.css`: the look, with brand colours and font at the top. The name is `NAME` in `server/index.mjs` and the title in `public/index.html`.
 
 # Not done yet
 - Emails aren't confirmed, and there is no reset email. Someone who forgets a password gets back in with Google, if it uses the same email.

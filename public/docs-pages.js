@@ -2,16 +2,31 @@
 // The text uses small marks: "## " starts a section, "- " a list, "1. " steps, "> " a tip, "| " a table row, "? " a question
 // that opens, and "$ " a line to type. Lines that start with "<" are drawn as they are. {{…}} is code, [words](address) is a link.
 export const groups = ['Start here', 'Make videos', 'Host', 'Money', 'Good to know', 'How it’s built', 'Brand']
-const split = (a, b, left, right) => `<div class="card pad dsplit"><div class="bar" aria-hidden="true"><i class="solid" style="width:${a}%"></i><i class="stripe" style="width:${b}%"></i></div><div class="key num"><div><i class="solid"></i><span>${left}</span></div><div><i class="stripe"></i><span>${right}</span></div></div></div>`
-const flow = list => `<ol class="card dflow">${list.map(([mark, title, text]) => `<li><i class="${mark}"></i><b>${title}</b><p>${text}</p></li>`).join('')}</ol>`
-const cards = list => `<div class="dcards">${list.map(([to, icon, title, text]) => `<a class="card" href="#/docs/${to}"><span class="mark" data-icon="${icon}"></span><b>${title}</b><p>${text}</p></a>`).join('')}</div>`
-const field = (id, label, value, min, max, step, money) => `<div><label class="f" for="${id}">${label}</label>${money ? '<div class="money">' : ''}<input class="in3" id="${id}" type="number" inputmode="decimal" value="${value}" min="${min}" max="${max}" step="${step}">${money ? '</div>' : ''}</div>`
+const split = (a, b, left, right) =>
+  `<div class="card pad dsplit"><div class="bar" aria-hidden="true"><i class="solid" style="width:${a}%"></i><i class="stripe" style="width:${b}%"></i></div><div class="key num"><div><i class="solid"></i><span>${left}</span></div><div><i class="stripe"></i><span>${right}</span></div></div></div>`
+const flow = list =>
+  `<ol class="card dflow">${list.map(([mark, title, text]) => `<li><i class="${mark}"></i><b>${title}</b><p>${text}</p></li>`).join('')}</ol>`
+const cards = list =>
+  `<div class="dcards">${list.map(([to, icon, title, text]) => `<a class="card" href="#/docs/${to}"><span class="mark" data-icon="${icon}"></span><b>${title}</b><p>${text}</p></a>`).join('')}</div>`
+const field = (id, label, value, min, max, step, money) =>
+  `<div><label class="f" for="${id}">${label}</label>${money ? '<div class="money">' : ''}<input class="in3" id="${id}" type="number" inputmode="decimal" value="${value}" min="${min}" max="${max}" step="${step}">${money ? '</div>' : ''}</div>`
 
 export const pages = [
-['what', 'Start here', 'What is Grevit', 'book-open', 'Grevit pays people for short videos while those videos are being watched.', `
+  [
+    'what',
+    'Start here',
+    'What is Grevit',
+    'book-open',
+    'Grevit pays people for short videos while those videos are being watched.',
+    `
 Someone with something to talk about sets a topic and a budget. That person is the **host**. People take a spot, film their own short video about it and post it on their own YouTube. Those people are **creators**. As views come in, money moves from the host’s budget to the creator, a few cents at a time.
 
-${flow([['wait', 'A host sets a topic', 'They write what they want, choose a price per 1,000 views, and put the money in first.'], ['', 'Creators take spots', 'Each spot has its own part of the budget, so nobody else’s views can use it up.'], ['solid', 'Views pay', 'The first 20¢ of every 1,000 views is paid while people watch.'], ['stripe', 'The rest unlocks', 'It waits 3 days while the views are checked, then it’s released.']])}
+${flow([
+  ['wait', 'A host sets a topic', 'They write what they want, choose a price per 1,000 views, and put the money in first.'],
+  ['', 'Creators take spots', 'Each spot has its own part of the budget, so nobody else’s views can use it up.'],
+  ['solid', 'Views pay', 'The first 20¢ of every 1,000 views is paid while people watch.'],
+  ['stripe', 'The rest unlocks', 'It waits 3 days while the views are checked, then it’s released.']
+])}
 
 ## Who it’s for
 
@@ -30,8 +45,15 @@ ${flow([['wait', 'A host sets a topic', 'They write what they want, choose a pri
 Paying someone one cent at a time is impossible with a bank or a card, because the fee is bigger than the payment. The [Fiber Network](#/docs/fiber) makes tiny, instant payments possible, and it can lock money that only opens when a condition is met. Grevit uses both.
 
 > Grevit is in testing. The money is **test money** on the CKB testnet. It moves through the real Fiber test network, but you can’t spend it in a shop.
-`],
-['how', 'Start here', 'How it works', 'workflow', 'One campaign, from the first dollar to the last payment.', `
+`
+  ],
+  [
+    'how',
+    'Start here',
+    'How it works',
+    'workflow',
+    'One campaign, from the first dollar to the last payment.',
+    `
 ## Follow one campaign
 
 Say Emma wants people to react to her new song. This is what happens, with real numbers.
@@ -57,8 +79,15 @@ You’ll see the same three marks everywhere money is shown.
 ## Try it without risking anything
 
 Open any campaign marked **Sample** and press one of the sample videos. The views are made up and run fast, but the payments are real test payments on Fiber. You’ll see money arrive, lock and unlock in about a minute. You don’t need an account for this.
-`],
-['first', 'Start here', 'Your first five minutes', 'rocket', 'Pick the side you’re on and follow the steps.', `
+`
+  ],
+  [
+    'first',
+    'Start here',
+    'Your first five minutes',
+    'rocket',
+    'Pick the side you’re on and follow the steps.',
+    `
 ## I want to make videos
 
 1. Open [Campaigns](#/explore) and choose one you’d enjoy filming.
@@ -85,8 +114,15 @@ Open any campaign marked **Sample** and press one of the sample videos. The view
 | Taking a spot | A free account and a YouTube channel |
 | Hosting | A free account |
 | Withdrawing | A Fiber wallet |
-`],
-['test', 'Start here', 'Test it in two minutes', 'play', 'For hackathon judges, and anyone who wants proof before reading.', `
+`
+  ],
+  [
+    'test',
+    'Start here',
+    'Test it in two minutes',
+    'play',
+    'For hackathon judges, and anyone who wants proof before reading.',
+    `
 No account, no wallet and no install needed for the first part.
 
 ## See a video get paid
@@ -135,8 +171,15 @@ Send $1.00. You get a payment ID once the other side has received it.
 - [Life of a payment](#/docs/payments): every Fiber call we make, step by step
 - [What’s missing](#/docs/missing): what we know isn’t there yet
 - [The code](https://github.com/esteexbt/grevit): start with {{server/rules.mjs}}
-`],
-['words', 'Start here', 'Words we use', 'list-checks', 'Short meanings for everything you’ll see in the app.', `
+`
+  ],
+  [
+    'words',
+    'Start here',
+    'Words we use',
+    'list-checks',
+    'Short meanings for everything you’ll see in the app.',
+    `
 | Word | What it means |
 | **Campaign** | One topic with a budget that people make videos about. |
 | **Host** | The person who starts and pays for a campaign. |
@@ -154,9 +197,16 @@ Send $1.00. You get a payment ID once the other side has received it.
 | **Invoice** | A long code that asks for one payment. It starts with {{fib}}. |
 | **Wallet ID** | The address of a Fiber wallet. It starts with {{02}} or {{03}}. |
 | **Testnet** | A copy of the network for trying things. Its coins have no value. |
-`],
+`
+  ],
 
-['find', 'Make videos', 'Find a campaign', 'compass', 'How to choose a campaign, and what a spot gives you.', `
+  [
+    'find',
+    'Make videos',
+    'Find a campaign',
+    'compass',
+    'How to choose a campaign, and what a spot gives you.',
+    `
 Open [Campaigns](#/explore). Each card shows who’s paying, what it’s about, the price per 1,000 views and how many spots are left. You can search by word, or sort by newest, best paid or most spots.
 
 ## What to look at before you join
@@ -175,8 +225,15 @@ Press **Take a spot** and your part of the budget is held for you.
 - You can’t join your own campaign.
 
 Changed your mind? Open the spot and press **Give up this spot**. Nothing happens to your account.
-`],
-['film', 'Make videos', 'Make your video', 'video', 'What works, what’s allowed, and the limits.', `
+`
+  ],
+  [
+    'film',
+    'Make videos',
+    'Make your video',
+    'video',
+    'What works, what’s allowed, and the limits.',
+    `
 Make it your own. The host gives you a topic, not a script. You can like it, joke about it or say what you didn’t enjoy. An honest bad opinion still counts.
 
 ## Limits
@@ -204,8 +261,15 @@ Make it your own. The host gives you a topic, not a script. You can like it, jok
 - Put the topic in the title, so people can find it in search.
 
 > You keep your video. It’s on your channel, under your name, and you can delete it whenever you want. Deleting it while it’s earning [stops the payments](#/docs/earn/when-it-stops).
-`],
-['post', 'Make videos', 'Post it', 'upload', 'Two ways to get your video on YouTube.', `
+`
+  ],
+  [
+    'post',
+    'Make videos',
+    'Post it',
+    'upload',
+    'Two ways to get your video on YouTube.',
+    `
 When your video is ready, choose how to post it. Both ways pay the same.
 
 ## Let Grevit post it
@@ -238,8 +302,15 @@ No permission needed.
 The **code** proves the channel is yours, so nobody can paste your link and take your money. **Paid promotion** tells viewers that the video is paid for. YouTube asks for it, and so do many countries.
 
 > If you post it yourself, views the video already had don’t count. Paste the link as soon as it’s up.
-`],
-['checks', 'Make videos', 'Checks and approval', 'shield-check', 'Who looks at your video, and how long it takes.', `
+`
+  ],
+  [
+    'checks',
+    'Make videos',
+    'Checks and approval',
+    'shield-check',
+    'Who looks at your video, and how long it takes.',
+    `
 ## The automatic check
 
 Google’s Gemini watches your video and compares it with what the host asked for. It usually takes less than a minute, and it gives one of three answers.
@@ -262,8 +333,15 @@ Views count while you wait.
 - An approval can’t be taken back.
 - If only the automatic check saw your video, the host can still stop it during the **first 24 hours**. You keep what it earned up to then.
 - If a host declines your video, it stays on your YouTube. It just doesn’t earn, and the spot opens up.
-`],
-['earn', 'Make videos', 'How you earn', 'circle-dollar-sign', 'What each view pays, when it arrives, and when it stops.', `
+`
+  ],
+  [
+    'earn',
+    'Make videos',
+    'How you earn',
+    'circle-dollar-sign',
+    'What each view pays, when it arrives, and when it stops.',
+    `
 Every campaign has a price per 1,000 views. Your money comes in two parts.
 
 ${split(20, 80, '<b>20¢ per 1,000</b> right away', '<b>The rest</b> after 3 days')}
@@ -273,7 +351,7 @@ ${split(20, 80, '<b>20¢ per 1,000</b> right away', '<b>The rest</b> after 3 day
 
 ## See what a video would earn
 
-<div class="card pad dcalc" data-calc="earn"><div class="pair trio">${field('c-views', 'Views', 5000, 0, 10000000, 100)}${field('c-rate', 'Per 1,000 views', '1.00', .25, 10, .05, 1)}${field('c-most', 'Your part', '10.00', 1, 500, 1, 1)}</div><div class="dsum num"></div></div>
+<div class="card pad dcalc" data-calc="earn"><div class="pair trio">${field('c-views', 'Views', 5000, 0, 10000000, 100)}${field('c-rate', 'Per 1,000 views', '1.00', 0.25, 10, 0.05, 1)}${field('c-most', 'Your part', '10.00', 1, 500, 1, 1)}</div><div class="dsum num"></div></div>
 
 ## How often views are counted
 
@@ -299,9 +377,16 @@ It stops early if:
 - you delete the video or make it private. What’s already yours stays yours, and what’s locked goes back to the host.
 - it reaches the most it can earn.
 - the host stops it in the first 24 hours.
-`],
+`
+  ],
 
-['host', 'Host', 'Start a campaign', 'megaphone', 'What to write, and what each box does.', `
+  [
+    'host',
+    'Host',
+    'Start a campaign',
+    'megaphone',
+    'What to write, and what each box does.',
+    `
 Open [New campaign](#/new). You’ll see your card on the side as people will see it.
 
 ## Each box
@@ -327,13 +412,20 @@ People and the automatic check both read this, so be clear about what must be in
 - Don’t ask for a good review. People must be free to say what they think.
 
 You can run **5 campaigns** at the same time.
-`],
-['budget', 'Host', 'Budget and price', 'banknote', 'What your money buys, worked out for you.', `
+`
+  ],
+  [
+    'budget',
+    'Host',
+    'Budget and price',
+    'banknote',
+    'What your money buys, worked out for you.',
+    `
 You always know the most you can spend. Nothing is taken on top of your budget.
 
 ## Work it out
 
-<div class="card pad dcalc" data-calc="budget"><div class="pair trio">${field('c-total', 'Budget', 50, 5, 500, 1, 1)}${field('c-price', 'Per 1,000 views', '1.00', .25, 10, .05, 1)}${field('c-people', 'People', 10, 1, 230, 1)}</div><div class="dsum num"></div></div>
+<div class="card pad dcalc" data-calc="budget"><div class="pair trio">${field('c-total', 'Budget', 50, 5, 500, 1, 1)}${field('c-price', 'Per 1,000 views', '1.00', 0.25, 10, 0.05, 1)}${field('c-people', 'People', 10, 1, 230, 1)}</div><div class="dsum num"></div></div>
 
 ## Our fee
 
@@ -350,8 +442,15 @@ Grevit takes **8%** on top of what creators are paid, and it’s already inside 
 More people means more different videos, but a smaller part each. If one video takes off, a small part fills up fast. You can [add money](#/docs/running/add-money-to-a-video) when that happens.
 
 > Not sure? Start with $20, $1.00 per 1,000 views and 5 people. You’ll learn more from that than from any guess.
-`],
-['review', 'Host', 'Review videos', 'inbox', 'When a video needs your eyes, and what your answer does.', `
+`
+  ],
+  [
+    'review',
+    'Host',
+    'Review videos',
+    'inbox',
+    'When a video needs your eyes, and what your answer does.',
+    `
 Most videos are approved by the [automatic check](#/docs/checks) before you see them. The unclear ones wait in [Review](#/review), with a red number beside it.
 
 ## What to do
@@ -373,8 +472,15 @@ Not liking what someone said about you isn’t one. If they did what you asked, 
 ## If a video got through and shouldn’t have
 
 When only the automatic check approved it, you can press **Stop paying** during the first 24 hours. The creator keeps what it earned so far, and new views earn nothing. A video you approved yourself can’t be stopped.
-`],
-['running', 'Host', 'While it runs', 'layout-dashboard', 'Read your numbers, add money, and close when you’re done.', `
+`
+  ],
+  [
+    'running',
+    'Host',
+    'While it runs',
+    'layout-dashboard',
+    'Read your numbers, add money, and close when you’re done.',
+    `
 ## Your numbers
 
 | On Overview | What it tells you |
@@ -396,9 +502,16 @@ Open it and press **Close campaign**.
 - Money nobody can earn anymore goes back to your wallet at once. The rest follows when the last video finishes.
 
 You can’t open a closed campaign again, but you can start a new one.
-`],
+`
+  ],
 
-['wallet', 'Money', 'Your wallet', 'wallet', 'One wallet for what you earn, add and spend.', `
+  [
+    'wallet',
+    'Money',
+    'Your wallet',
+    'wallet',
+    'One wallet for what you earn, add and spend.',
+    `
 The same wallet works on both sides. What you earn from videos can pay for a campaign, and money you add can be withdrawn again if you don’t spend it.
 
 ## What you see
@@ -420,8 +533,15 @@ When you start a campaign, free test money is used first. Your own money only fi
 Your wallet is a balance that Grevit keeps for you. The coins behind it sit in Grevit’s own Fiber wallet until you withdraw. So you’re trusting us with it in between, like with any app that holds a balance. Withdraw to your own wallet whenever you want it in your own hands.
 
 > **Guests have a wallet too**, but it lives in one browser. If you clear the browser, it’s gone. [Create an account](#/signin) to keep it.
-`],
-['add', 'Money', 'Add money', 'plus', 'Free test money in one press, or pay in from a Fiber wallet.', `
+`
+  ],
+  [
+    'add',
+    'Money',
+    'Add money',
+    'plus',
+    'Free test money in one press, or pay in from a Fiber wallet.',
+    `
 Open your [wallet](#/wallet) and press **Add money**. You’ll also find it on the New campaign page.
 
 ## Free test money
@@ -444,8 +564,15 @@ A payment channel can only take in as much as the other side of it holds. If you
 ## Getting money back
 
 Money you added and didn’t spend is yours to [withdraw](#/docs/withdraw). When you [close a campaign](#/docs/running/close-a-campaign), what nobody earned comes back too.
-`],
-['withdraw', 'Money', 'Withdraw', 'send', 'Send your money to any Fiber wallet.', `
+`
+  ],
+  [
+    'withdraw',
+    'Money',
+    'Withdraw',
+    'send',
+    'Send your money to any Fiber wallet.',
+    `
 Open your [wallet](#/wallet) and press **Withdraw**. There are two ways to say where it should go.
 
 | | Fiber invoice | Wallet ID |
@@ -468,8 +595,15 @@ If it says **on its way**, the payment is taking longer than usual. The money st
 ## A CKB address won’t work
 
 Addresses that start with {{ckt1}} or {{ckb1}} are for the main chain, where one transfer can’t be smaller than 61 CKB. Use a Fiber invoice or wallet ID.
-`],
-['fiber', 'Money', 'The Fiber Network', 'zap', 'What it is, and why Grevit couldn’t work without it.', `
+`
+  ],
+  [
+    'fiber',
+    'Money',
+    'The Fiber Network',
+    'zap',
+    'What it is, and why Grevit couldn’t work without it.',
+    `
 Fiber is a payment network built on top of CKB, the Nervos blockchain. Two wallets open a **channel** and put coins in it once. After that they can pay each other as often as they like, in an instant, without writing each payment to the blockchain. Channels join up, so you can pay someone you have no channel with.
 
 ## What Grevit uses it for
@@ -490,8 +624,15 @@ A card payment has a fixed fee that’s often bigger than the whole payment here
 Grevit runs on the CKB **testnet**. The payments, the locks and the withdrawals all happen on real Fiber wallets, but the coins have no value. That’s on purpose while we find out what breaks.
 
 Want the technical version? Read [Life of a payment](#/docs/payments). To learn about Fiber itself, see [its code and documents](https://github.com/nervosnetwork/fiber).
-`],
-['fakes', 'Money', 'Fake views', 'eye', 'What stops someone from buying views and taking the money.', `
+`
+  ],
+  [
+    'fakes',
+    'Money',
+    'Fake views',
+    'eye',
+    'What stops someone from buying views and taking the money.',
+    `
 Views can be bought, and cheaply. So Grevit never pays it all at once.
 
 ## How it’s stopped
@@ -513,8 +654,15 @@ We’d rather say it plainly. For real videos, Grevit relies on YouTube’s own 
 You don’t have to do anything. Real views stay, and your locked money opens. If YouTube removes a few, you lose those few and keep the rest.
 
 > Please don’t buy views, not even to give a video a push. It doesn’t pay, and your channel can get in trouble with YouTube.
-`],
-['limits', 'Money', 'Fees and limits', 'scale', 'Every number in one place.', `
+`
+  ],
+  [
+    'limits',
+    'Money',
+    'Fees and limits',
+    'scale',
+    'Every number in one place.',
+    `
 ## Fees
 
 | | |
@@ -559,9 +707,16 @@ You don’t have to do anything. Real views stay, and your locked money opens. I
 | Length | 15 minutes |
 | File | MP4, MOV or WebM, up to 95 MB |
 | Thumbnail | 2 MB |
-`],
+`
+  ],
 
-['account', 'Good to know', 'Your account', 'user', 'Signing in, your profile, and how Grevit looks.', `
+  [
+    'account',
+    'Good to know',
+    'Your account',
+    'user',
+    'Signing in, your profile, and how Grevit looks.',
+    `
 ## Signing in
 
 Use Google, or an email and a password with at least 8 characters. Both can open the same account: add the other one in [Settings](#/settings).
@@ -584,8 +739,15 @@ We can’t send password emails yet.
 ## Delete your account
 
 Email [esteexbt@gmail.com](mailto:esteexbt@gmail.com) from the address on your account. We’ll delete it within 30 days. Withdraw your money first.
-`],
-['rules', 'Good to know', 'Rules', 'hand', 'Short, and the same for everyone.', `
+`
+  ],
+  [
+    'rules',
+    'Good to know',
+    'Rules',
+    'hand',
+    'Short, and the same for everyone.',
+    `
 ## Everyone
 
 - Be 18 or over.
@@ -610,8 +772,15 @@ Email [esteexbt@gmail.com](mailto:esteexbt@gmail.com) from the address on your a
 ## If someone breaks them
 
 Videos with fake views lose their locked money. Videos that break the content rules are turned down. If you see something that shouldn’t be here, [email us](mailto:esteexbt@gmail.com) with the link.
-`],
-['privacy', 'Good to know', 'Privacy and safety', 'shield', 'What we keep, what we never see, and how it’s protected.', `
+`
+  ],
+  [
+    'privacy',
+    'Good to know',
+    'Privacy and safety',
+    'shield',
+    'What we keep, what we never see, and how it’s protected.',
+    `
 This is the short version. The [privacy policy](/privacy) has all of it.
 
 ## What we keep
@@ -641,8 +810,15 @@ Our copy is deleted as soon as it’s on YouTube. If you never post it, it’s d
 ## Found a security problem?
 
 Please email [esteexbt@gmail.com](mailto:esteexbt@gmail.com) before telling anyone else, so we can fix it first.
-`],
-['faq', 'Good to know', 'Questions people ask', 'circle-help', 'Quick answers. Press one to open it.', `
+`
+  ],
+  [
+    'faq',
+    'Good to know',
+    'Questions people ask',
+    'circle-help',
+    'Quick answers. Press one to open it.',
+    `
 ## The basics
 
 ? Is this real money?
@@ -722,8 +898,15 @@ Yes, on [GitHub](https://github.com/esteexbt/grevit).
 
 ? Is Grevit part of YouTube or Google?
 No. It uses YouTube’s public tools to post videos and count views.
-`],
-['fix', 'Good to know', 'Fix a problem', 'wrench', 'Find the message you’re seeing, and what to do about it.', `
+`
+  ],
+  [
+    'fix',
+    'Good to know',
+    'Fix a problem',
+    'wrench',
+    'Find the message you’re seeing, and what to do about it.',
+    `
 ## Posting
 
 ? “Google hasn’t verified this app”
@@ -795,8 +978,15 @@ You made the account with Google, so use the Google button. You can add a passwo
 ## Still stuck?
 
 Email [esteexbt@gmail.com](mailto:esteexbt@gmail.com). Say what you pressed and what you saw. A screenshot helps a lot.
-`],
-['missing', 'Good to know', 'What’s missing', 'triangle-alert', 'Things Grevit can’t do yet, so nothing surprises you.', `
+`
+  ],
+  [
+    'missing',
+    'Good to know',
+    'What’s missing',
+    'triangle-alert',
+    'Things Grevit can’t do yet, so nothing surprises you.',
+    `
 Grevit is new. This is what we know isn’t there.
 
 | Not yet | What it means for you |
@@ -811,9 +1001,16 @@ Grevit is new. This is what we know isn’t there.
 | **More languages** | English only. |
 
 Want one of these sooner, or something else? [Tell us](mailto:esteexbt@gmail.com).
-`],
+`
+  ],
 
-['built', 'How it’s built', 'The parts', 'server', 'What runs where, and who talks to whom.', `
+  [
+    'built',
+    'How it’s built',
+    'The parts',
+    'server',
+    'What runs where, and who talks to whom.',
+    `
 Grevit is one small server, one web page and two Fiber wallets. It has no outside packages, so there’s very little that can break or be tampered with.
 
 <div class="card darch" role="img" aria-label="The host’s budget sits in the campaign wallet. It pays the creators’ wallet through one Fiber channel. The creators’ wallet pays out to any wallet on the Fiber Network. The Grevit server tells the wallets what to do, and reads YouTube for views."><div class="top3"><div><b>YouTube</b><span>View counts and posting</span></div><div><b>Gemini</b><span>The automatic check</span></div></div><div class="mid3"><b>Grevit server</b><span>Rules, records, and what to pay</span></div><div class="low3"><div><b>Campaign wallet</b><span>Pays for views</span></div><i><em>Fiber channel</em></i><div><b>Creators’ wallet</b><span>Receives earnings</span></div><i><em>Fiber Network</em></i><div><b>Any wallet</b><span>Yours</span></div></div></div>
@@ -835,13 +1032,20 @@ Grevit is one small server, one web page and two Fiber wallets. It has no outsid
 | {{server/money.mjs}} | Talks to the Fiber nodes |
 | {{server/check.mjs}} | The automatic check |
 | {{server/accounts.mjs}} | Signing in |
-| {{public/app.js}} | The whole app you see |
+| {{public/app.js}} | The screens you see |
 | {{tools/fiber.mjs}} | Sets up and runs the two nodes |
 | {{test/}} | Tests for the rules and payments |
 
 The code is on [GitHub](https://github.com/esteexbt/grevit).
-`],
-['payments', 'How it’s built', 'Life of a payment', 'coins', 'Every step on Fiber, with the names developers know.', `
+`
+  ],
+  [
+    'payments',
+    'How it’s built',
+    'Life of a payment',
+    'coins',
+    'Every step on Fiber, with the names developers know.',
+    `
 ## Money that’s paid right away
 
 1. The server reads a higher view count and works out what’s owed.
@@ -856,7 +1060,12 @@ Each jump in views is spread over the next minute, and a payment goes out for ev
 
 This is a **hold invoice**. The money leaves the host’s side, but nobody can take it until the secret is shown.
 
-${flow([['stripe', 'Locked', '<code>new_invoice</code> with only the hash, then <code>send_payment</code>. The invoice says Received.'], ['wait', '3 days', 'The secret stays on the server. Neither side can move the money.'], ['solid', 'Views held up', '<code>settle_invoice</code> shows the secret, and the creator has it.'], ['grey', 'Views fell', '<code>cancel_invoice</code> sends it back to the campaign.']])}
+${flow([
+  ['stripe', 'Locked', '<code>new_invoice</code> with only the hash, then <code>send_payment</code>. The invoice says Received.'],
+  ['wait', '3 days', 'The secret stays on the server. Neither side can move the money.'],
+  ['solid', 'Views held up', '<code>settle_invoice</code> shows the secret, and the creator has it.'],
+  ['grey', 'Views fell', '<code>cancel_invoice</code> sends it back to the campaign.']
+])}
 
 If only part of the views held up, the lock is cancelled and the part that was really earned is paid as a normal payment.
 
@@ -876,8 +1085,15 @@ Every step is saved before it’s tried, and every payment has one hash for its 
 ## Is everything always backed?
 
 A campaign only opens if the campaign node really holds enough for it and for every other open campaign. The server also checks that no host can spend the same money twice, even with two campaigns started in the same moment.
-`],
-['run', 'How it’s built', 'Run it yourself', 'code', 'Start Grevit on your own computer.', `
+`
+  ],
+  [
+    'run',
+    'How it’s built',
+    'Run it yourself',
+    'code',
+    'Start Grevit on your own computer.',
+    `
 You need [Node.js](https://nodejs.org) 22.13 or newer, on Windows or Linux. There’s nothing else to install.
 
 ## Just look around
@@ -932,9 +1148,16 @@ $$ {"ok":true,"fiber":true,"out":true,"takesIn":151}
 | {{takesIn}} | The most dollars one payment can bring in |
 
 There’s no public API yet.
-`],
+`
+  ],
 
-['brand', 'Brand', 'Logo', 'shapes', 'Nine squares that grow. Every square is a view.', `
+  [
+    'brand',
+    'Brand',
+    'Logo',
+    'shapes',
+    'Nine squares that grow. Every square is a view.',
+    `
 One view is small, but they add up. The smallest square is the first person who watched, and it grows from there.
 
 <div class="dlogos"><div class="on1">@logo:pair</div><div class="on2">@logo:pair</div><div class="on3">@logo:one</div><div class="on4">@logo:one</div></div>
@@ -962,9 +1185,30 @@ The squares sit in a box of 92 by 92. They come in five sizes: 8, 14, 20, 26 and
 <div class="dno"><div><p style="transform:rotate(-14deg)">@logo:pair</p><span>Turn it</span></div><div><p style="transform:scale(1.15,.6)">@logo:pair</p><span>Stretch it</span></div><div><p class="blue">@logo:pair</p><span>Use other colours</span></div><div><p style="transform:scaleX(-1)">@logo:nine</p><span>Flip it</span></div><div><p class="busy">@logo:pair</p><span>Put it on a busy picture</span></div><div><p class="retyped">@logo:nine<b>Grevit</b></p><span>Retype the name</span></div></div>
 
 You can use the logo to write about Grevit or to show that you work with us. Don’t use it in a way that looks like we made or approved something we didn’t. [Get the files](#/docs/files).
-`],
-['colour', 'Brand', 'Colours', 'palette', 'Red does the talking. Press a colour to copy its code.', `
-<div class="dswatch">${[['#e6352b', 'Grevit red', 'w big'], ['#18181a', 'Ink', 'w'], ['#ffffff', 'White', 'k'], ['#ffb3ac', 'Blush', 'k'], ['#fbfbfa', 'Paper', 'k'], ['#8f1d18', 'Deep red', 'w'], ['#63656a', 'Slate', 'w'], ['#efefed', 'Mist', 'k']].map(([c, n, k]) => `<button type="button" class="${k}" style="background:${c}" data-code="${c.toUpperCase()}"><b>${n}</b><span class="num">${c.toUpperCase()}</span></button>`).join('')}</div>
+`
+  ],
+  [
+    'colour',
+    'Brand',
+    'Colours',
+    'palette',
+    'Red does the talking. Press a colour to copy its code.',
+    `
+<div class="dswatch">${[
+      ['#e6352b', 'Grevit red', 'w big'],
+      ['#18181a', 'Ink', 'w'],
+      ['#ffffff', 'White', 'k'],
+      ['#ffb3ac', 'Blush', 'k'],
+      ['#fbfbfa', 'Paper', 'k'],
+      ['#8f1d18', 'Deep red', 'w'],
+      ['#63656a', 'Slate', 'w'],
+      ['#efefed', 'Mist', 'k']
+    ]
+      .map(
+        ([c, n, k]) =>
+          `<button type="button" class="${k}" style="background:${c}" data-code="${c.toUpperCase()}"><b>${n}</b><span class="num">${c.toUpperCase()}</span></button>`
+      )
+      .join('')}</div>
 
 ## How much of each
 
@@ -985,8 +1229,15 @@ About half of anything we make is red. Ink and paper take most of the rest. Blus
 ## In the app
 
 Colour always means something there. Solid red is money that’s paid, stripes are money that’s locked, and grey is money that went back. Red words are things you can press. Everything else stays quiet.
-`],
-['type', 'Brand', 'Type and squares', 'type', 'One typeface, and one shape.', `
+`
+  ],
+  [
+    'type',
+    'Brand',
+    'Type and squares',
+    'type',
+    'One typeface, and one shape.',
+    `
 ## Hanken Grotesk
 
 <div class="card dspec"><p>Get paid while people watch</p><div><span>ABCDEFGHIJKLMNOPQRSTUVWXYZ</span><span>abcdefghijklmnopqrstuvwxyz</span><span class="num">0123456789 $ . , ? ! “ ”</span></div></div>
@@ -1015,8 +1266,15 @@ In the app, each campaign without a picture gets its own pattern, worked out fro
 ## Movement
 
 The logo grows in: the smallest square first, the biggest last, then the name. It takes just over a second, and nothing bounces.
-`],
-['voice', 'Brand', 'How we write', 'pen-line', 'We write like we talk.', `
+`
+  ],
+  [
+    'voice',
+    'Brand',
+    'How we write',
+    'pen-line',
+    'We write like we talk.',
+    `
 | We say | We don’t say |
 | Get paid while people watch. | Monetise your content in real time. |
 | Your video is waiting for approval. | Submission pending review. |
@@ -1040,12 +1298,20 @@ The logo grows in: the smallest square first, the biggest last, then the name. I
 **A bit longer:** Hosts set a topic and a budget. People film their own short videos about it, post them on their own YouTube and get paid per view over the Fiber Network, a few cents at a time.
 
 Write the name as **Grevit**, with one capital letter.
-`],
-['files', 'Brand', 'Get the files', 'download', 'Logos ready to use.', `
+`
+  ],
+  [
+    'files',
+    'Brand',
+    'Get the files',
+    'download',
+    'Logos ready to use.',
+    `
 <div class="card dfiles"><a href="/press/grevit-logo.svg" download><span class="on1">@logo:pair</span><b>Full logo</b><small>SVG, for light backgrounds</small></a><a href="/press/grevit-logo-dark.svg" download><span class="on2">@logo:pair</span><b>Full logo</b><small>SVG, for dark backgrounds</small></a><a href="/press/grevit-logo-white.svg" download><span class="on3">@logo:one</span><b>White</b><small>SVG, for red and photos</small></a><a href="/press/grevit-squares.svg" download><span class="on1">@logo:nine</span><b>Squares</b><small>SVG</small></a><a href="/press/grevit-app-icon.png" download><span class="on3 ic">@logo:one9</span><b>App icon</b><small>PNG, 1024 pixels</small></a><a href="/press/grevit-logos.zip" download><span class="zip"><i data-icon="download"></i></span><b>Everything</b><small>ZIP, with PNG versions</small></a></div>
 
 Use SVG whenever you can. It stays sharp at any size. Use PNG where SVG isn’t accepted.
 
 Read [how to use the logo](#/docs/brand) first. Need another format, or not sure about something? [Ask us](mailto:esteexbt@gmail.com).
-`]
+`
+  ]
 ]

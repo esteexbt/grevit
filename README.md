@@ -91,12 +91,12 @@ You don't need an account or a wallet, and there's nothing to install.
 
 | What Grevit needs | How Fiber does it | In the code |
 | :--- | :--- | :--- |
-| Pay one cent at a time | A normal invoice, paid within seconds | [`pay`](server/money.mjs#L37) |
-| Lock money so the host can't spend it | A **hold invoice**: the payment is on its way, but nobody has it yet | [`lock`](server/money.mjs#L37) |
-| Pay the creator when the views were real | `settle_invoice` opens the lock | [`release`](server/money.mjs#L38) |
-| Give it back when the views were fake | `cancel_invoice` returns it | [`giveBack`](server/money.mjs#L39) |
-| Let hosts add money from any Fiber wallet | An invoice that's good for an hour | [`askFor`](server/money.mjs#L43) |
-| Let people take their money out | An invoice, or a keysend payment to a wallet ID | [`withdraw`](server/money.mjs#L55) |
+| Pay one cent at a time | A normal invoice, paid within seconds | [`pay`](server/money.mjs#L61) |
+| Lock money so the host can't spend it | A **hold invoice**: the payment is on its way, but nobody has it yet | [`lock`](server/money.mjs#L62) |
+| Pay the creator when the views were real | `settle_invoice` opens the lock | [`release`](server/money.mjs#L63) |
+| Give it back when the views were fake | `cancel_invoice` returns it | [`giveBack`](server/money.mjs#L67) |
+| Let hosts add money from any Fiber wallet | An invoice that's good for an hour | [`askFor`](server/money.mjs#L86) |
+| Let people take their money out | An invoice, or a keysend payment to a wallet ID | [`withdraw`](server/money.mjs#L120) |
 
 ```mermaid
 sequenceDiagram
@@ -162,7 +162,7 @@ Copy `.env.example` to `.env`. Every key is optional and free.
 npm test
 ```
 
-39 tests cover the payout rules, fake views, failed nodes, double spending and sign-in.
+42 tests cover the payout rules, fake views, failed nodes, double spending, sign-in and the web server.
 
 ### How it's built
 
