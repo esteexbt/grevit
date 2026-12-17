@@ -185,7 +185,7 @@ Make it your own. The host gives you a topic, not a script. You can like it, jok
 | Length | Up to 15 minutes. Most hosts ask for 15 to 45 seconds. |
 | Shape | Upright or sideways |
 | File | MP4, MOV or WebM |
-| Size | Up to 400 MB |
+| Size | Up to 95 MB. If it’s bigger, [post it yourself](#/docs/post/post-it-yourself) |
 | Title | Up to 100 characters |
 | Description | Up to 4,000 characters |
 | Your own thumbnail | Up to 2 MB. YouTube only allows these on channels with a confirmed phone number. |
@@ -557,7 +557,7 @@ You don’t have to do anything. Real views stay, and your locked money opens. I
 
 | | |
 | Length | 15 minutes |
-| File | MP4, MOV or WebM, up to 400 MB |
+| File | MP4, MOV or WebM, up to 95 MB |
 | Thumbnail | 2 MB |
 `],
 

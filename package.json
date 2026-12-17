@@ -1,4 +1,4 @@
-{ "name": "grevit", "version": "0.1.0", "private": true, "type": "module",
+{ "name": "grevit", "version": "0.1.0", "private": true, "license": "UNLICENSED", "type": "module",
   "description": "Make a short video, post it, and get paid while people watch.",
   "homepage": "https://grevitapp.com",
   "engines": { "node": ">=22.13" },
