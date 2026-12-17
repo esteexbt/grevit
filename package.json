@@ -1,4 +1,5 @@
 { "name": "grevit", "version": "0.1.0", "private": true, "type": "module",
   "description": "Make a short video, post it, and get paid while people watch.",
+  "homepage": "https://grevitapp.com",
   "engines": { "node": ">=22.13" },
   "scripts": { "dev": "node --watch --disable-warning=ExperimentalWarning server/index.mjs", "start": "node --disable-warning=ExperimentalWarning server/index.mjs", "fiber": "node tools/fiber.mjs", "online": "node tools/online.mjs", "practice": "node --disable-warning=ExperimentalWarning server/index.mjs --practice", "test": "node --disable-warning=ExperimentalWarning --test test/*.test.mjs" } }

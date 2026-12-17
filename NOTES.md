@@ -14,6 +14,7 @@ Grevit keeps its records and Fiber wallets on disk, so it needs a host with stor
 1. Run `npm run online`. It signs you in to Railway, makes the project with its storage and web address, and sends the app with the keys from `.env`. Run it again after any change. Wallets and records there are kept.
 2. The first time, follow the two faucet steps it shows. The server has wallets of its own. Yours stay on your computer.
 3. In Google Cloud, allow `https://<your address>/youtube/done` as a redirect address.
+4. For a domain of your own, put it in `package.json` as `homepage`, add it to the service in Railway, and copy the two records it shows to where the domain’s DNS is kept. Then run `npm run online` again. It moves Grevit over once the domain answers, and the first address keeps working by leading there.
 
 Hosts pay for campaigns from their wallet. They can take $100 of free test money once, and again a day after it runs out, or add their own from any Fiber wallet. Free test money can't be withdrawn.
 

@@ -1,7 +1,7 @@
 // Puts Grevit on Railway, or updates the one that is already there. Run it with `npm run online`.
 // It sends the app and the keys from .env. Wallets and records on this computer stay here, and the server makes its own.
 import { spawn } from 'node:child_process'
-import { cpSync, existsSync, mkdirSync, mkdtempSync, renameSync, rmSync } from 'node:fs'
+import { cpSync, existsSync, mkdirSync, mkdtempSync, readFileSync, renameSync, rmSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 if (existsSync('.env')) process.loadEnvFile('.env')
@@ -43,18 +43,22 @@ try {
   if (!/\/data\b/.test(await works(['volume', 'list', '--json']) ?? '')) { say('Adding storage that stays'); await railway(['volume', 'add', '--mount-path', '/data'], { read: true }) }
   const find = text => text?.match(/[a-z0-9-]+\.up\.railway\.app/i)?.[0]
   const address = find(await works(['domain', 'list', ...APP, '--json'])) ?? find(await railway(['domain', '--port', '8080', ...APP], { read: true })); if (!address) stop('Railway didn’t give a web address. Run npm run online again.')
+  // Grevit's own address comes from package.json. It is only used once it really answers, so a half-connected domain can't take the app down.
+  const ask = at => fetch(`https://${at}/healthz`, { signal: AbortSignal.timeout(8000) }).then(r => r.ok ? r.json() : null).catch(() => null)
+  const own = new URL(JSON.parse(readFileSync('package.json', 'utf8')).homepage).host, mine = !!(await ask(own))?.ok, home = mine ? own : address
+  await railway(['variable', 'set', `PUBLIC_URL=https://${home}`, '--skip-deploys', ...APP], { read: true })
+  say(mine ? `${own} is connected, so Grevit will use it.` : `${own} isn’t connected yet, so Grevit stays on ${address}.`)
   say('Sending Grevit. The first build takes a few minutes.\n'); 
   // Only these files are sent, from a copy that holds nothing else. Keys, wallets and records can't come along by accident.
   const parcel = mkdtempSync(join(tmpdir(), 'grevit-'))
   try { for (const f of ['server', 'public', 'tools', 'package.json', 'Dockerfile', 'railway.json']) cpSync(f, join(parcel, f), { recursive: true }); await railway(['up', parcel, '--path-as-root', '--ci', ...APP]) } finally { rmSync(parcel, { recursive: true, force: true }) }
 
-  const ask = () => fetch(`https://${address}/healthz`, { signal: AbortSignal.timeout(8000) }).then(r => r.ok ? r.json() : null).catch(() => null)
-  say('\nWaiting for it to answer…'); let up = null; for (let i = 0; i < 60 && !up; i++) { up = await ask(); if (!up) await wait(4000) }
+  say('\nWaiting for it to answer…'); let up = null; for (let i = 0; i < 60 && !up; i++) { up = await ask(home); if (!up) await wait(4000) }
   if (!up) stop(`It isn’t answering yet. Open your project on railway.com and send a screenshot of its Deploy Logs.`)
-  say(`\nGrevit is online:  https://${address}\nAllow this address in Google Cloud, under your OAuth client’s redirect addresses:\nhttps://${address}/youtube/done\n`)
+  say(`\nGrevit is online:  https://${home}\nAllow this address in Google Cloud, under your OAuth client’s redirect addresses:\nhttps://${home}/youtube/done\n`)
   if (!up.fiber) { // the wallets there need coins, or are still starting
     say('Fiber is starting there. Follow the steps when they appear. You can close this window at any time, and nothing stops.\n'); const seen = new Set()
-    while (!(await ask())?.fiber) { for (const line of (await works(['logs', '-n', '80', ...APP]) ?? '').split(/\r?\n/)) if (line.trim() && !seen.has(line)) { seen.add(line); say(line) } await wait(10_000) }
+    while (!(await ask(home))?.fiber) { for (const line of (await works(['logs', '-n', '80', ...APP]) ?? '').split(/\r?\n/)) if (line.trim() && !seen.has(line)) { seen.add(line); say(line) } await wait(10_000) }
   }
   say('Fiber is running and can pay. All done.\n'); process.exit(0)
 } catch (e) { stop(e.message) }

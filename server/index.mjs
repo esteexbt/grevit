@@ -111,6 +111,8 @@ const hits = new Map(), doors = new Map(); setInterval(() => hits.clear(), 60_00
 // Another website must not be able to act for someone who is signed in here.
 const HOST = config.publicUrl && new URL(config.publicUrl).host
 const stranger = req => { const o = req.headers.origin; return !!o && (!URL.canParse(o) || new URL(o).host !== (HOST || req.headers.host)) }
+// Links to the first Railway address, or with www in front, still work: they lead to Grevit's own address.
+const oldAddress = at => !!HOST && !!at && at !== HOST && (at === 'www.' + HOST || at.endsWith('.up.railway.app'))
 // Railway puts the visitor's own address in this header, whatever the visitor sends. Only used to slow down floods.
 const from = req => req.headers['x-real-ip'] || 'unknown'
 function slowDown(req, path) {
@@ -125,6 +127,7 @@ const server = createServer(async (req, res) => {
     const url = new URL(req.url, 'http://x'), route = routes[`${req.method} ${url.pathname}`]
     if (req.method === 'GET' && /^\/docs(\/[a-z0-9-]+){0,2}\/?$/.test(url.pathname)) return send(302, '', 'text/plain', { location: '/#' + url.pathname.replace(/\/$/, '') }) // short links to the docs
     if (url.pathname === '/healthz') return send(200, JSON.stringify({ ok: true, fiber: money.real && online, out: exit, takesIn: room }), undefined, { 'cache-control': 'no-store' })
+    if (req.method === 'GET' && oldAddress(req.headers.host)) return send(302, '', 'text/plain', { location: config.publicUrl + url.pathname + url.search, 'cache-control': 'no-store' })
     if (req.method !== 'GET') slowDown(req, url.pathname)
     if (route) {
       // A browser that isn't signed in gets a private key in a cookie, so people can look around first.
