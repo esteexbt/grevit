@@ -1658,14 +1658,14 @@ html:has(.bare) {
 }
 .reel.was,
 .reel.next {
-  --w: min(20cqw, 24.6cqh);
+  --w: min(22cqw, 27cqh);
   animation: fan 0.75s 0.45s cubic-bezier(0.3, 1.25, 0.45, 1) backwards;
 }
 .reel.was {
-  transform: translate(-172%, -47%) rotate(-3deg);
+  transform: translate(-125%, -48%) rotate(-4deg);
 }
 .reel.next {
-  transform: translate(72%, -47%) rotate(3deg);
+  transform: translate(25%, -48%) rotate(4deg);
 }
 @keyframes lift {
   from {
@@ -1681,12 +1681,19 @@ html:has(.bare) {
 .film {
   position: relative;
   aspect-ratio: 9 / 16;
-  border-radius: 1.3em;
+  border-radius: var(--R);
   overflow: hidden;
   background: #1c1c1e;
-  box-shadow:
-    0 0 0 0.22em rgb(255 255 255 / 0.94),
-    0 1.6em 3.2em -0.8em rgb(50 6 4 / 0.55);
+  box-shadow: 0 12px 28px -12px rgb(40 5 3 / 0.5);
+}
+/* A hairline inside the edge, like the cards in the app. */
+.film::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  border: 1px solid rgb(255 255 255 / 0.16);
+  border-radius: inherit;
 }
 .film > .art {
   position: absolute;
@@ -1718,7 +1725,7 @@ html:has(.bare) {
   align-items: center;
   gap: 0.4em;
   padding: 0.32em 0.7em;
-  border-radius: 0.6em;
+  border-radius: calc(var(--r) - 1px);
   background: rgb(0 0 0 / 0.62);
 }
 .seen b {
@@ -1771,26 +1778,32 @@ html:has(.bare) {
   bottom: 0;
   translate: -50% 50%;
   white-space: nowrap;
-  padding: 0.5em 0.95em;
-  border-radius: 0.7em;
-  background: #fff;
-  color: #55575c;
-  box-shadow: 0 0.5em 1.4em -0.3em rgb(50 6 4 / 0.5);
-  font-size: 1.12em;
+  padding: 0.5em 0.85em;
+  border: 1px solid rgb(255 255 255 / 0.14);
+  border-radius: var(--r);
+  background: #1d1d1f;
+  color: rgb(255 255 255 / 0.66);
+  font-size: 1.1em;
 }
 .got b {
-  color: #d92c24;
-  font-weight: 650;
-  font-size: 1.28em;
+  color: #fff;
+  font-weight: 600;
 }
-.now .got {
-  font-size: 1.3em;
-}
+/* The two behind show one side only, so what they say sits on that side. */
 .was .got {
-  left: 44%;
+  left: 33%;
 }
 .next .got {
-  left: 56%;
+  left: 67%;
+}
+.next .seen {
+  left: auto;
+  right: 0.8em;
+}
+.side2 .next p {
+  left: auto;
+  right: 1em;
+  text-align: right;
 }
 .side2 > p {
   font-size: calc(30px * var(--u));

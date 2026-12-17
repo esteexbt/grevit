@@ -213,7 +213,7 @@ const scenes = {
 const made = {},
   scene = name => (made[name] ??= `<img class="art" alt="" src="${scenes[name]().toDataURL()}">`)
 const reel = (cls, name, who, says, views) =>
-  `<div class="reel ${cls}"><div class="film">${scene(name)}<span class="seen num">${icon('eye')}<b>${views.toLocaleString('en-US')}</b></span><span class="acts">${icon('heart')}${icon('message-circle')}${icon('forward')}</span><p><b>${who}</b>${says}</p><i class="far"><i></i></i></div><span class="got num"><b>$${(views / 1000).toFixed(2)}</b> earned</span></div>`
+  `<div class="reel ${cls}"><div class="film">${scene(name)}<span class="seen num">${icon('eye')}<b>${views.toLocaleString('en-US')}</b></span>${cls === 'now' ? `<span class="acts">${icon('heart')}${icon('message-circle')}${icon('forward')}</span>` : ''}<p><b>${who}</b>${says}</p><i class="far"><i></i></i></div><span class="got num"><b>$${(views / 1000).toFixed(2)}</b> earned</span></div>`
 export const reels = () =>
   `<div class="reels" data-busy>${reel('was', 'game', 'Jack', 'Beat the boss', 2100)}${reel('next', 'song', 'Lily', 'My new song', 640)}${reel('now', 'sauce', 'Sarah', 'Trying this pepper sauce', 9400)}</div>`
 // All three play once, after they have come in: the views climb, and the money climbs with them.
