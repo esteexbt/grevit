@@ -57,8 +57,10 @@ const feed = (where, me) => store.all(`SELECT p.kind,p.amount,p.state,COALESCE(p
 // Real spots and real campaigns need a person behind them, or one person could take every spot from many browsers.
 const needsPerson = (me, why) => { if (!accounts.userOf(me)) throw new Problem(why) }
 // Online, everyone's budgets come out of one shared test wallet.
-const roomFor = (me, more) => { if (config.publicUrl && sum("SELECT COALESCE(SUM(total),0) s FROM campaigns WHERE owner=? AND status='open'", me) + more > config.publicBudget) throw new Problem(`While Grevit runs on test money, your open campaigns can add up to $${config.publicBudget / USD}.`) }
-const base = me => ({ name: NAME, live: !!config.publicUrl, user: accounts.userOf(me), google: accounts.google, network: money.network, real: money.real, youtube: youtube.ok, youtubeWhy: youtube.why, canPost: !!films, filmMost: config.filmMost, checks: gemini.ok, checksWhy: gemini.ok ? '' : gemini.why, online, problem: online ? engine.problem() : config.publicUrl ? 'Payments are paused for a moment. Nothing is lost, and they continue by themselves.' : 'Fiber isn’t running, so payments are waiting. Open another window in this folder and run: npm run fiber', balance: engine.balance(me),
+// Online, every host gets the same amount of test money, because all budgets come out of one shared wallet.
+const testLeft = me => config.publicUrl ? Math.max(0, config.publicBudget - sum("SELECT COALESCE(SUM(total),0) s FROM campaigns WHERE owner=? AND status='open'", me)) : null
+const roomFor = (me, more) => { const left = testLeft(me); if (left !== null && more > left) throw new Problem(left < 5 * USD ? 'You’ve used your test money. Close a campaign to get back what wasn’t spent.' : `You have $${Math.floor(left / USD)} of test money left, so use a budget of $${Math.floor(left / USD)} or less.`) }
+const base = me => ({ name: NAME, testLeft: config.publicUrl ? testLeft(me) / USD : null, live: !!config.publicUrl, user: accounts.userOf(me), google: accounts.google, network: money.network, real: money.real, youtube: youtube.ok, youtubeWhy: youtube.why, canPost: !!films, filmMost: config.filmMost, checks: gemini.ok, checksWhy: gemini.ok ? '' : gemini.why, online, problem: online ? engine.problem() : config.publicUrl ? 'Payments are paused for a moment. Nothing is lost, and they continue by themselves.' : 'Fiber isn’t running, so payments are waiting. Open another window in this folder and run: npm run fiber', balance: engine.balance(me),
   waiting: sum("SELECT COUNT(*) s FROM clips l JOIN campaigns k ON k.id=l.campaign WHERE k.owner=? AND l.status='pending' AND l.tries=0", me), hosting: sum('SELECT COUNT(*) s FROM campaigns WHERE owner=?', me), clipCount: sum("SELECT COUNT(*) s FROM clips WHERE owner=? AND status!='expired'", me) })
 
 const routes = {
@@ -162,7 +164,7 @@ const server = createServer(async (req, res) => {
       return send(302, '', 'text/plain', { location: id ? '/#/make/' + id : '/#/clips' })
     }
     if (req.method !== 'GET' || url.pathname.startsWith('/api/')) return send(404, '{"error":"Not found."}')
-    const path = normalize(decodeURIComponent(url.pathname)), file = join(PUBLIC, path === '/' || path === '\\' ? 'index.html' : path)
+    const path = normalize(decodeURIComponent(url.pathname)), file = join(PUBLIC, path === '/' || path === '\\' ? 'index.html' : /^[/\\]privacy$/.test(path) ? 'privacy.html' : path)
     if (!file.startsWith(PUBLIC)) return send(404, 'Not found', 'text/plain')
     const page = await readFile(file), site = config.publicUrl || 'http://localhost:' + config.port // link previews need the full address
     send(200, file.endsWith('index.html') ? page.toString().replaceAll('%SITE%', site) : page, TYPES[extname(file)] ?? 'application/octet-stream', { 'cache-control': file.includes('fonts') ? 'max-age=31536000' : 'no-cache' })

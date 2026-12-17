@@ -79,7 +79,7 @@ export function studio({ biggest: most1, box, clip, icon, esc, api, art, paste, 
     if (!$('.ring')) $('#over').innerHTML = `<div class="work"><div class="ring" style="--p:0"><b class="num"></b></div><span role="status"></span></div>`
     const r = $('.ring'), s = $('.work span'); r.classList.toggle('spin', part == null); r.style.setProperty('--p', at); r.firstChild.textContent = word; if (s.textContent !== text) s.textContent = text
   }
-  function stopAt(heading, text, buttons) { hold(true); $('#over').innerHTML = `<div class="work"><b class="say">${heading}</b><span>${text}</span></div>`; acts(buttons) }
+  function stopAt(heading, text, buttons, more = '') { hold(true); $('#over').innerHTML = `<div class="work"><b class="say">${heading}</b><span>${text}</span></div>`; acts(buttons); $('#acts').insertAdjacentHTML('beforeend', more) }
   async function post() {
     read(); says(); if (!about.title) { $('#name').focus(); return says('Add a title.') }
     work('Getting ready')
@@ -95,7 +95,8 @@ export function studio({ biggest: most1, box, clip, icon, esc, api, art, paste, 
     if (gone) return; if (d.status !== 'held') return done(); const f = d.film
     if (!f) return choose('That video isn’t here anymore. Add it again.')
     if (f.step === 'no') return stopAt('This doesn’t match yet', esc(f.why), '<button class="btn plain" data-go-on>Ask the host</button><button class="btn" data-change>Change video</button>')
-    if (f.step === 'connect') return stopAt('Your video is ready', 'Connect YouTube so Grevit can post it. Grevit can only upload, nothing else.', change + `<a class="btn" href="/youtube?id=${clip.id}">Connect YouTube</a>`)
+    if (f.step === 'connect') return stopAt('Your video is ready', 'Connect YouTube so Grevit can post it. Grevit can only upload, nothing else.', change + `<a class="btn" href="/youtube?id=${clip.id}">Connect YouTube</a>`,
+      `<p class="hint">Google may say it hasn’t checked Grevit yet. Press Advanced, then continue.</p><details class="card"><summary>Rather post it yourself? Paste the link</summary><div class="pad">${paste}</div></details>`)
     if (f.step === 'stuck') return stopAt('It isn’t posted yet', esc(f.why), change + '<button class="btn" data-go-on>Try again</button>')
     work(f.step === 'posting' ? 'Posting to YouTube' : 'Checking it against the request'); asking = setTimeout(follow, 900)
   }
