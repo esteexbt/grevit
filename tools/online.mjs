@@ -38,7 +38,7 @@ try {
   if (await works(['status']) === null) { say('\nMaking the project'); await railway(['init', '--name', 'grevit']) }
   if (await works(['variable', 'list', ...APP, '--json']) === null) await railway(['add', ...APP, '--variables', 'PORT=8080'])
   await works(['service', 'grevit'])
-  say('Sending your keys'); for (const k of ['YOUTUBE_API_KEY', 'GOOGLE_CLIENT_ID', 'GOOGLE_CLIENT_SECRET', 'GEMINI_API_KEY']) if (env[k]) await railway(['variable', 'set', k, '--stdin', '--skip-deploys', ...APP], { read: true, input: env[k] })
+  say('Saving your YouTube, Google and Gemini keys in Railway’s private settings. Your .env file and wallets stay on this computer.'); for (const k of ['YOUTUBE_API_KEY', 'GOOGLE_CLIENT_ID', 'GOOGLE_CLIENT_SECRET', 'GEMINI_API_KEY']) if (env[k]) await railway(['variable', 'set', k, '--stdin', '--skip-deploys', ...APP], { read: true, input: env[k] })
   await railway(['variable', 'set', 'RAILWAY_DEPLOYMENT_DRAINING_SECONDS=20', '--skip-deploys', ...APP], { read: true }) // time for Fiber to close its records properly
   if (!/\/data\b/.test(await works(['volume', 'list', '--json']) ?? '')) { say('Adding storage that stays'); await railway(['volume', 'add', '--mount-path', '/data'], { read: true }) }
   const find = text => text?.match(/[a-z0-9-]+\.up\.railway\.app/i)?.[0]

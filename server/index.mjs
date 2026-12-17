@@ -21,7 +21,7 @@ const engine = createEngine({ store, money, config, check, log })
 const accounts = makeAccounts({ store, ...config, Problem })
 const films = poster && makeFilms({ most: config.filmMost, space: config.filmSpace, folder: config.filmFolder || join(dirname(config.dataFile), 'films'), engine, store, check, poster, Problem, log })
 const PUBLIC = join(import.meta.dirname, '..', 'public')
-const TYPES = { '.html': 'text/html; charset=utf-8', '.css': 'text/css; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.woff2': 'font/woff2', '.svg': 'image/svg+xml', '.png': 'image/png', '.webmanifest': 'application/manifest+json', '.txt': 'text/plain' }
+const TYPES = { '.html': 'text/html; charset=utf-8', '.css': 'text/css; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.woff2': 'font/woff2', '.svg': 'image/svg+xml', '.png': 'image/png', '.webmanifest': 'application/manifest+json', '.txt': 'text/plain', '.zip': 'application/zip' }
 const HEADERS = { 'x-content-type-options': 'nosniff', 'referrer-policy': 'strict-origin-when-cross-origin', 'content-security-policy': "default-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://i.ytimg.com; media-src 'self' blob:; frame-ancestors 'none'; base-uri 'none'; form-action 'self'" }
 
 const clean = (v, max, name) => { const s = typeof v === 'string' ? v.trim() : ''; if (!s) throw new Problem(`Add ${name}.`); if (s.length > max) throw new Problem(`Keep ${name} under ${max} characters.`); return s }
@@ -123,6 +123,7 @@ const server = createServer(async (req, res) => {
   const send = (code, data, type = 'application/json', extra = {}) => { res.writeHead(code, { ...HEADERS, 'content-type': type, ...extra }); res.end(data) }
   try {
     const url = new URL(req.url, 'http://x'), route = routes[`${req.method} ${url.pathname}`]
+    if (req.method === 'GET' && /^\/docs(\/[a-z0-9-]+){0,2}\/?$/.test(url.pathname)) return send(302, '', 'text/plain', { location: '/#' + url.pathname.replace(/\/$/, '') }) // short links to the docs
     if (url.pathname === '/healthz') return send(200, JSON.stringify({ ok: true, fiber: money.real && online, out: exit, takesIn: room }), undefined, { 'cache-control': 'no-store' })
     if (req.method !== 'GET') slowDown(req, url.pathname)
     if (route) {
