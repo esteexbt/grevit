@@ -242,7 +242,9 @@ async function show(fresh) {
     spin(); hover(); news(name, d)
   }
   const fail = e => { if (mine === visit) { main.innerHTML = `<div class="in"><div class="card empty" style="padding-top:30px"><b>That didn’t load</b>${esc(e.message)}<div class="btns"><a class="btn" href="#/start">Go to the start</a></div></div></div>`; main.dataset.name = '' } }
-  const turn = async () => { const [d, i] = await Promise.all([path ? get(path) : null, path && !path.includes('?') ? null : get('me')]); if (mine !== visit) return; if (i) me = i; if (path || !drawn || fresh) paint(d)
+  const turn = async () => { const [d, i] = await Promise.all([path ? get(path) : null, path && !path.includes('?') ? null : get('me')]); if (mine !== visit) return; if (i) me = i
+    if (name === 'clip' && d.status === 'finished') { const last = await get('me'); if (mine !== visit) return; me = last } // the last look, so the wallet has the last payment in it
+    if (path || !drawn || fresh) paint(d)
     if (s.live && !(name === 'clip' && d.status === 'finished')) timer = setTimeout(() => turn().catch(() => { if (mine === visit) timer = setTimeout(() => turn().catch(fail), 2500) }), s.live) }
   if (me && !s.uncached && (!path || kept.has(path))) paint(path ? kept.get(path) : null)
   await turn().catch(fail)
