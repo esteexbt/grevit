@@ -52,7 +52,7 @@ export function fiberMoney({ campaignNode, clipperNode, currency, ckbPerDollar }
       if (wallet) { hash = null; for (let after; ;) { const { payments } = await rpc(clipperNode, 'list_payments', { limit: hex(100), ...(after && { after }) }); hash = payments.find(p => p.custom_records?.[MARK] === '0x' + id)?.payment_hash ?? null; if (hash || payments.length < 100) break; after = payments.at(-1).payment_hash }
         hash ??= (await rpc(clipperNode, 'send_payment', { target_pubkey: wallet, amount: hex(coins(amount)), keysend: true, custom_records: { [MARK]: '0x' + id } })).payment_hash }
       else if (!await find(hash)) await rpc(clipperNode, 'send_payment', { invoice, amount: hex(coins(amount)) })
-      for (let i = 0; i < 400; i++) { const s = await find(hash); if (s?.status === 'Success') return true; if (s?.status === 'Failed') return false; await wait(50) } throw Error('still sending') }
+      for (let i = 0; i < 400; i++) { const s = await find(hash); if (s?.status === 'Success') return hash; if (s?.status === 'Failed') return false; await wait(50) } throw Error('still sending') }
   }
 }
 export function practiceMoney() {

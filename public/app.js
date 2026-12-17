@@ -341,10 +341,15 @@ sheet.addEventListener('click', async e => {
   if (e.target.closest('[data-max]')) { typed = (Math.floor(me.balance / 1e4) / 100).toFixed(2); weigh(); $('#to').focus() }
   if (e.target.closest('[data-paste]')) { const box = $('#to'); try { box.value = (await navigator.clipboard.readText()).trim(); readTarget() } catch { box.focus(); weigh('Your browser blocked that. Press Ctrl + V instead.') } }
 })
+const short = t => t.length > 18 ? t.slice(0, 8) + '…' + t.slice(-6) : t
+// Grevit's squares, growing out from the tick and fading towards the edges.
+const burst = () => { let out = ''; for (let y = 0; y < 8; y++) for (let x = 0; x < 20; x++) { const px = x * 20 + 10, py = y * 20 + 10, d = Math.hypot(px - 200, (py - 80) * 1.15), s = 13 * (1 - (d - 46) / 135); if (d < 50 || s < 1.5) continue; out += `<rect x="${(px - s / 2).toFixed(1)}" y="${(py - s / 2).toFixed(1)}" width="${s.toFixed(1)}" height="${s.toFixed(1)}" opacity="${(.16 + .6 * s / 13).toFixed(2)}" style="animation-delay:${Math.round(90 + d * 2)}ms"/>` } return `<svg viewBox="0 0 400 160" aria-hidden="true">${out}</svg>` }
 sheet.addEventListener('submit', async e => {
-  e.preventDefault(); const micro = weigh(), go = sheet.querySelector('[data-go]'), to = $('#to').value.trim(); if (go.disabled) return; go.disabled = true; go.textContent = 'Sending…'
-  try { const { amount, sent } = await api('withdraw', { to, cents: Math.round(micro / 1e4) * 1e4 === micro ? micro / 1e4 : null }); sheet.innerHTML = `<div class="done"><span class="mark">${icon(sent ? 'check' : 'clock')}</span><h2 id="sheet-title" class="num">${sent ? `${usd(amount)} sent` : `${usd(amount)} is on its way`}</h2><p class="quiet">${sent ? 'It’s in your Fiber wallet now.' : 'This is taking longer than usual. You’ll see it in Activity when it lands.'}</p><button class="btn" data-shut>Done</button></div>`; sheet.querySelector('.btn').focus() }
-  catch (x) { weigh(x.message) }
+  e.preventDefault(); const micro = weigh(), go = sheet.querySelector('[data-go]'), to = $('#to').value.trim(), had = me.balance; if (go.disabled) return; go.disabled = true; go.dataset.busy = ''
+  try { const { amount, sent, hash } = await api('withdraw', { to, cents: Math.round(micro / 1e4) * 1e4 === micro ? micro / 1e4 : null }), row = (name, value, full) => `<div><dt>${name}</dt><dd class="num"${full ? ` title="${esc(full)}"` : ''}>${esc(value)}</dd></div>`
+    sheet.innerHTML = `<div class="done ${sent ? 'sent' : ''}"><div class="won">${sent ? burst() : ''}<span class="big1">${icon(sent ? 'check' : 'clock')}</span></div><h2 id="sheet-title" class="num">${sent ? `${usd(amount)} sent` : `${usd(amount)} is on its way`}</h2><p class="quiet">${sent ? 'It’s in the Fiber wallet you sent it to.' : 'This is taking longer than usual. You’ll see it in Activity when it lands.'}</p>
+      <dl>${row('Sent to', short(to), to)}${hash ? row('Payment ID', short(hash), hash) : ''}${row('Left in your wallet', usd(Math.max(0, had - amount)))}</dl><button class="btn" data-shut>Done</button></div>`; sheet.querySelector('.btn').focus() }
+  catch (x) { delete go.dataset.busy; weigh(x.message) }
 })
 sheet.addEventListener('close', () => show())
 

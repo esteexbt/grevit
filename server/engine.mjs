@@ -252,7 +252,7 @@ export function createEngine({ store: db, money, config: c, clock = Date.now, yo
       const ok = await money.withdraw({ id, ...to, amount }).catch(() => null) // null: not known yet, so the money stays reserved
       if (ok !== null) db.run('UPDATE withdrawals SET state=? WHERE id=?', ok ? 'paid' : 'failed', id)
       if (ok === false) throw new Problem('The payment didn’t go through. Your money is still here.')
-      return { amount, sent: ok === true }
+      return { amount, sent: !!ok, ...(typeof ok === 'string' && { hash: ok }) } // the hash is proof of payment on the Fiber Network
     } finally { leaving.delete(owner) }
   }
   // Finish withdrawals that were interrupted.
