@@ -86,6 +86,56 @@ Open any campaign marked **Sample** and press one of the sample videos. The view
 | Hosting | A free account |
 | Withdrawing | A Fiber wallet |
 `],
+['test', 'Start here', 'Test it in two minutes', 'play', 'For hackathon judges, and anyone who wants proof before reading.', `
+No account, no wallet and no install needed for the first part.
+
+## See a video get paid
+
+1. Open [Campaigns](#/explore) and choose **Try our pepper sauce**.
+2. Press **Try a good video**.
+3. Stay on the page for about a minute. Solid red is money paid on Fiber. Stripes are money locked on Fiber.
+4. When the views stop, the locked part opens and turns solid. The video ends with $9.40: $1.88 paid while people watched, and $7.52 released after the check.
+
+## See fake views lose
+
+1. Go back to the campaign and press **Try one with fake views**.
+2. The same 9,400 views come in, but from bought traffic.
+3. The video keeps $1.88. The locked $7.52 goes back to the host.
+
+## Take the money out
+
+1. Open your [wallet](#/wallet) and press **Withdraw**.
+2. Paste an invoice or a wallet ID from your own Fiber testnet wallet. No wallet? Use this public testnet node:
+
+$ 02b6d4e3ab86a2ca2fad6fae0ecb2e1e559e0b911939872a90abdda6d20302be71
+
+Send $1.00. You get a payment ID once the other side has received it.
+
+## Try the host’s side
+
+[Create an account](#/signin), press **New campaign**, then **Add money**. The first $100 of test money is free and takes one press.
+
+## What’s real and what isn’t
+
+| Part | Today |
+| Payments, locks, releases and returns | **Real.** Two {{fnn}} v0.10.1 nodes on the CKB testnet |
+| Withdrawing to an outside wallet | **Real.** Sent to a public testnet node |
+| Adding money from a Fiber wallet | **Real invoices.** Tested from start to finish on a private Fiber network. Nobody has paid in on the public testnet yet. |
+| Views on sample campaigns | **Simulated.** Made-up counts that run fast |
+| The 3-day wait on sample campaigns | **Shortened** to about 22 seconds. Real campaigns wait 3 days. |
+| Checking where views came from | **Samples only.** Real videos rely on YouTube’s own clean-up. |
+| The hosts on sample campaigns | **Made up** |
+| Views on real campaigns | **Real**, from YouTube |
+| Posting to YouTube | **Real.** Google shows a warning until its review is done. |
+| The automatic check | **Real**, with Google Gemini |
+| The money | **Test CKB**, with no value |
+
+## Read more
+
+- [Life of a payment](#/docs/payments): every Fiber call we make, step by step
+- [What’s missing](#/docs/missing): what we know isn’t there yet
+- [The code](https://github.com/esteexbt/grevit): start with {{server/rules.mjs}}
+`],
 ['words', 'Start here', 'Words we use', 'list-checks', 'Short meanings for everything you’ll see in the app.', `
 | Word | What it means |
 | **Campaign** | One topic with a budget that people make videos about. |

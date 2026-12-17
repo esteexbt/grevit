@@ -15,7 +15,7 @@ Grevit keeps its records and Fiber wallets on disk, so it needs a host with stor
 2. The first time, follow the two faucet steps it shows. The server has wallets of its own. Yours stay on your computer.
 3. In Google Cloud, allow `https://<your address>/youtube/done` as a redirect address.
 
-Online, each person can have up to $100 of test money in open campaigns, because every budget still comes from one shared wallet.
+Hosts pay for campaigns from their wallet. They can take $100 of free test money once, and again a day after it runs out, or add their own from any Fiber wallet. Free test money can't be withdrawn.
 
 # How a video gets paid
 1. A host sets a budget and a number of people. Each person's part is at least $2.
@@ -44,9 +44,9 @@ Anyone can look around and try the samples as a guest. A guest is a random key i
 
 # Not done yet
 - Emails aren't confirmed, and there is no reset email. Someone who forgets a password gets back in with Google, if it uses the same email.
-- Posting to YouTube works with a real account. Custom thumbnails and the automatic check are tested against a stand-in for Google so far.
+- Posting to YouTube works with a real account. Custom thumbnails haven't been confirmed on a real Short yet.
 - If something fails while the app runs, the reason is written to `data/problems.log`.
-- Public testnet: both nodes run there and their channel is open. Sending money on to an outside wallet is tested on a private chain so far.
+- Public testnet: both nodes run there and their channel is open. Withdrawing to an outside public node works there. Paying in from an outside wallet is tested on a private network so far.
 - Checking where real views came from: the rule works for sample videos, but creators can't share their YouTube Analytics yet. For real videos we only know what YouTube's own clean-up leaves.
 - The server holds everyone's money until they withdraw. Fine for a demo, not for real money.
-- Hosts don't deposit yet, so every budget comes from one shared test wallet. The app never promises the same money twice. Fiber locks money only as views come in.
+- Budgets are set aside in our own records, and paid out of one campaign wallet. The app never promises the same money twice. Fiber locks money only as views come in.

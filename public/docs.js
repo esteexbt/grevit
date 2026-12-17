@@ -46,7 +46,7 @@ export function makeDocs({ icon, logo, art, esc, usd, num, note }) {
   // ---- pages ----
   const card = (to, i, title, text) => `<a class="card" href="#/docs/${to}"><span class="mark">${icon(i)}</span><b>${title}</b><p>${text}</p></a>`
   const home = finder => `<div class="doc solo"><section class="purse dhome">${art('grevit wallet', 176, 24, 358)}<div><h1>Grevit docs</h1><p>Everything about making videos, hosting campaigns and getting paid.</p></div>${finder('mid')}</section>
-    <div class="dcards">${card('first', 'rocket', 'Your first five minutes', 'Pick a side and follow the steps.')}${card('how', 'workflow', 'How it works', 'One campaign, from the first dollar to the last.')}${card('faq', 'circle-help', 'Questions people ask', 'Quick answers to the usual ones.')}</div>
+    <div class="dcards">${card('first', 'rocket', 'Your first five minutes', 'Pick a side and follow the steps.')}${card('how', 'workflow', 'How it works', 'One campaign, from the first dollar to the last.')}${card('test', 'play', 'Test it in two minutes', 'See money move, with no account.')}</div>
     <div class="dall">${groups.map(g => `<section><h2>${g}</h2>${pages.filter(p => p.group === g).map(p => `<a href="#/docs/${p.id}">${icon(p.icon)}<span>${p.title}</span></a>`).join('')}</section>`).join('')}</div></div>`
   function page(id) {
     const n = pages.findIndex(p => p.id === id), p = pages[n], body = draw(p), heads = [...p.text.matchAll(/^(##+) (.+)/gm)].map(m => [m[1].length, plain(m[2]), slug(m[2])])
