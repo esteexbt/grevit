@@ -24,18 +24,68 @@ export function createEngine({ store: db, money, config: c, clock = Date.now, yo
       WHERE p.state IN ('paid','locked','releasing') AND (k.status='open' OR EXISTS(SELECT 1 FROM clips WHERE campaign=k.id AND status IN ('held','pending','earning')))`).s
     return all - moved
   }
-  async function createCampaign(owner, { title, brief, source, rate, total, spots, host = '', sample = 0 }) {
+  async function createCampaign(owner, { title, brief, source, rate, total, spots, host = '', sample = 0, pay = false }) {
     const budget = rules.forClippers(total, c.feePercent), most = rules.mostSpots(budget); spots ??= most
     if (!Number.isInteger(spots) || spots < 1 || spots > most) throw new Problem(`That budget is enough for ${most === 1 ? 'one person' : `1 to ${most} people`}.`)
     if (await money.available() < promised() + budget) throw new Problem('The test wallet can’t cover that budget right now. Try a smaller one.')
-    const id = newId()
-    db.run('INSERT INTO campaigns(id,owner,title,brief,source,rate,total,budget,created,host,sample,spots,share) VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?)', id, owner, title, brief, source, rate, total, budget, clock(), host, sample, spots, Math.floor(budget / spots))
+    const id = newId(), free = pay ? charge(owner, total) : 0 // nothing waits between this check and the line that spends it
+    db.run('INSERT INTO campaigns(id,owner,title,brief,source,rate,total,budget,created,host,sample,spots,share,free,funded) VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)', id, owner, title, brief, source, rate, total, budget, clock(), host, sample, spots, Math.floor(budget / spots), free, pay ? 1 : 0)
     return id
+  }
+  // ---- what a host has to spend ----
+  // An open campaign holds its whole budget. A closed one holds only what was earned, what can still be earned, and our fee on that.
+  function setAside(k) {
+    if (k.status === 'open') return k.total
+    const used = db.get("SELECT COALESCE(SUM(CASE WHEN status IN ('held','pending','earning') THEN cap WHEN status='finished' THEN now_owed+locked_owed ELSE 0 END),0) s FROM clips WHERE campaign=?", k.id).s
+    return Math.min(k.total, Math.ceil(used / k.budget * k.total))
+  }
+  // Each campaign uses its free test money first, then money from the wallet.
+  function funds(owner) {
+    let gift = 0, own = 0; for (const k of db.all('SELECT * FROM campaigns WHERE owner=? AND funded=1', owner)) { const h = setAside(k); gift += Math.min(h, k.free); own += Math.max(0, h - k.free) }
+    const got = kind => db.get("SELECT COALESCE(SUM(amount),0) s FROM deposits WHERE owner=? AND kind=? AND state='paid'", owner, kind).s
+    return { free: Math.max(0, got('gift') - gift), added: got('fiber'), inCampaigns: own, tied: gift + own }
+  }
+  const dollars = n => '$' + (n / 1e6).toFixed(2)
+  // Says how much of `amount` comes from free test money, or explains that there isn't enough.
+  function charge(owner, amount) {
+    const { free } = funds(owner), have = free + Math.max(0, balance(owner))
+    if (amount > have) throw new Problem(have ? `You have ${dollars(have)} to spend. Add money, or use a smaller budget.` : 'Add money to your wallet first.')
+    return Math.min(free, amount)
+  }
+  const lastGift = owner => db.get("SELECT MAX(created) t FROM deposits WHERE owner=? AND kind='gift'", owner).t
+  // Free test money: once at the start, and again a day later for someone who has used it up.
+  const giftReady = owner => { const t = lastGift(owner); return t === null || (funds(owner).free < 5e6 && clock() - t >= c.giftAgain) }
+  function takeGift(owner) {
+    if (!giftReady(owner)) throw new Problem('You already got your free test money. You can get more a day later, once it’s used up.')
+    db.run("INSERT INTO deposits(id,owner,kind,amount,state,created,done) VALUES(?,?,'gift',?,'paid',?,?)", newId(), owner, c.gift, clock(), clock()); return { amount: c.gift }
+  }
+  const showDeposit = d => ({ id: d.id, amount: d.amount, invoice: d.invoice, state: d.state, until: d.created + HOUR })
+  // Someone adds their own money: they get an invoice, and the wallet grows once it is paid.
+  async function deposit(owner, amount) {
+    const old = db.get("SELECT * FROM deposits WHERE owner=? AND kind='fiber' AND state='waiting' AND amount=? AND created>?", owner, amount, clock() - HOUR / 2); if (old) return showDeposit(old)
+    if (db.get("SELECT COUNT(*) n FROM deposits WHERE owner=? AND state='waiting'", owner).n >= 8) throw new Problem('You have several unpaid invoices already. Pay one of those, or wait an hour.')
+    const room = await money.canEnter().catch(() => 0)
+    if (amount > room) throw new Problem(room >= 1e6 ? `Grevit can take in up to $${Math.floor(room / 1e6)} at a time right now.` : 'Grevit can’t take in money over Fiber right now. Try again in a few minutes.')
+    const pre = randomBytes(32), id = newId(), hash = '0x' + createHash('sha256').update(pre).digest('hex')
+    const invoice = await money.askFor({ amount, preimage: '0x' + pre.toString('hex') }).catch(e => { log('deposit:', e.message); throw new Problem('The invoice couldn’t be made. Try again in a minute.') })
+    db.run("INSERT INTO deposits(id,owner,kind,amount,invoice,hash,state,created) VALUES(?,?,'fiber',?,?,?,'waiting',?)", id, owner, amount, invoice, hash, clock())
+    return showDeposit(db.get('SELECT * FROM deposits WHERE id=?', id))
+  }
+  function depositOf(owner, id) { const d = db.get("SELECT * FROM deposits WHERE id=? AND owner=? AND kind='fiber'", id, owner); if (!d) throw new Problem('That invoice doesn’t exist.'); return showDeposit(d) }
+  let watching = false
+  async function watchDeposits() {
+    if (watching) return; watching = true
+    try { for (const d of db.all("SELECT * FROM deposits WHERE state='waiting'")) {
+      const s = await money.arrived(d.hash)
+      if (s === 'Paid') db.run("UPDATE deposits SET state='paid', done=? WHERE id=? AND state='waiting'", clock(), d.id)
+      else if (s === 'Expired' || s === 'Cancelled') db.run("UPDATE deposits SET state='expired' WHERE id=? AND state='waiting'", d.id)
+    } } catch (e) { log('deposits:', e.message) } finally { watching = false }
   }
   // Nobody new can join. People who already have a spot keep it.
   function closeCampaign(owner, id) {
     const k = campaignOf(id); if (!k || k.owner !== owner) throw new Problem('That campaign isn’t yours.')
-    db.run("UPDATE campaigns SET status='closed' WHERE id=?", id)
+    const before = setAside(k); db.run("UPDATE campaigns SET status='closed' WHERE id=?", id)
+    return { back: k.funded ? before - setAside(campaignOf(id)) : 0 } // what nobody can earn anymore goes back to the host
   }
   const codeFor = owner => 'grevit-' + createHash('sha256').update('code' + owner).digest('hex').slice(0, 8)
   const taken = id => db.get("SELECT COUNT(*) n FROM clips WHERE campaign=? AND status IN ('held','pending','earning','finished')", id).n
@@ -95,12 +145,14 @@ export function createEngine({ store: db, money, config: c, clock = Date.now, yo
     db.run('UPDATE clips SET ends=? WHERE id=?', clock(), id)
   }
   // A video used up its part and people are still watching, so the host adds more. Only new views use it.
-  async function addMoney(owner, id, total) {
+  async function addMoney(owner, id, total, pay = false) {
     const clip = clipOf(id), k = clip && campaignOf(clip.campaign), extra = rules.forClippers(total, c.feePercent)
     if (!k || k.owner !== owner) throw new Problem('Only the campaign owner can do that.')
     if (clip.status !== 'earning' || clock() >= clip.ends) throw new Problem('This video has finished earning.')
+    if (k.sample) throw new Problem('Sample campaigns can’t take more money.')
     if (await money.available() < promised() + extra) throw new Problem('The test wallet can’t cover that right now. Try less.')
-    db.together(() => { db.run('UPDATE campaigns SET total=total+?, budget=budget+? WHERE id=?', total, extra, k.id); db.run('UPDATE clips SET cap=cap+?, full=0 WHERE id=?', extra, id) })
+    const free = pay ? charge(owner, total) : 0
+    db.together(() => { db.run('UPDATE campaigns SET total=total+?, budget=budget+?, free=free+? WHERE id=?', total, extra, free, k.id); db.run('UPDATE clips SET cap=cap+?, full=0 WHERE id=?', extra, id) })
   }
   // Spots nobody used open up again, and nobody waits forever for an answer.
   function tidy() {
@@ -229,13 +281,14 @@ export function createEngine({ store: db, money, config: c, clock = Date.now, yo
     } finally { running = false }
   }
   const balance = owner => db.get("SELECT COALESCE(SUM(p.amount),0) s FROM payments p JOIN clips l ON l.id=p.clip WHERE l.owner=? AND p.state='paid'", owner).s
-    - db.get("SELECT COALESCE(SUM(amount),0) s FROM withdrawals WHERE owner=? AND state!='failed'", owner).s
+    - db.get("SELECT COALESCE(SUM(amount),0) s FROM withdrawals WHERE owner=? AND state!='failed'", owner).s + (f => f.added - f.inCampaigns)(funds(owner))
   const leaving = new Set()
   // Money can go to a Fiber invoice, or straight to a wallet ID (its public key).
   async function readTarget(text) {
     const t = text.trim(), id = t.replace(/^0x/i, '').toLowerCase()
     if (/^0[23][0-9a-f]{64}$/.test(id)) return { wallet: id, amount: null }
     if (/^ck[tb]1/i.test(t)) throw new Problem('That’s a CKB address, and those can’t receive less than 61 CKB at a time. Use a Fiber invoice or wallet ID.')
+    if (db.get('SELECT 1 FROM deposits WHERE invoice=?', t)) throw new Problem('That invoice is for adding money to Grevit. Money in your wallet can already pay for campaigns.')
     try { return { invoice: t, ...await money.readInvoice(t) } } catch (e) { throw new Problem(e.message.startsWith('parse_invoice') ? 'That isn’t a Fiber invoice or wallet ID.' : e.message) }
   }
   async function withdraw(owner, text, chosen) {
@@ -248,6 +301,7 @@ export function createEngine({ store: db, money, config: c, clock = Date.now, yo
       if (amount > balance(owner)) throw new Problem('That’s more than you have.')
       if (to.invoice && db.get('SELECT 1 FROM withdrawals WHERE invoice=?', to.invoice)) throw new Problem('That invoice was already used.')
       if (to.wallet && !await money.canReach(to.wallet, amount)) throw new Problem('Grevit can’t reach that wallet right now. Check the ID, or use an invoice.')
+      if (amount > balance(owner)) throw new Problem('That’s more than you have.') // it may have paid for a campaign in the meantime
       const id = newId(); db.run("INSERT INTO withdrawals VALUES(?,?,?,?,'sending',?)", id, owner, amount, to.invoice ?? `wallet:${to.wallet}:${id}`, clock())
       const ok = await money.withdraw({ id, ...to, amount }).catch(() => null) // null: not known yet, so the money stays reserved
       if (ok !== null) db.run('UPDATE withdrawals SET state=? WHERE id=?', ok ? 'paid' : 'failed', id)
@@ -261,5 +315,5 @@ export function createEngine({ store: db, money, config: c, clock = Date.now, yo
       const wallet = w.invoice.match(/^wallet:([0-9a-f]+):/)?.[1], ok = await money.withdraw({ id: w.id, amount: w.amount, ...(wallet ? { wallet } : { invoice: w.invoice, hash: (await money.readInvoice(w.invoice)).hash }) })
       db.run('UPDATE withdrawals SET state=? WHERE id=?', ok ? 'paid' : 'failed', w.id) } catch (e) { log('withdrawal:', e.message) }
   }
-  return { tick, createCampaign, closeCampaign, join, leave, held, submitLink, posted, submitClip, decide, stop, canStop, addMoney, spotsLeft, capFor, mySpot, addSample, sampleCampaign, withdraw, readTarget, resumeWithdrawals, balance, spent, promised, paidTo, lockedFor, codeFor, cleanClips, problem: () => problem }
+  return { tick, funds, takeGift, giftReady, deposit, depositOf, watchDeposits, createCampaign, closeCampaign, join, leave, held, submitLink, posted, submitClip, decide, stop, canStop, addMoney, spotsLeft, capFor, mySpot, addSample, sampleCampaign, withdraw, readTarget, resumeWithdrawals, balance, spent, promised, paidTo, lockedFor, codeFor, cleanClips, problem: () => problem }
 }

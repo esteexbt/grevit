@@ -79,3 +79,26 @@ test('when the check is down, the video is checked again by itself and then star
   const e = createEngine({ store, money: practiceMoney(), clock: () => t.now, log: () => {}, config: { ...config, youtubeKey: '' }, check: async () => { if (busy-- > 0) throw Error('busy'); return { answer: 'yes', why: '' } } })
   const k = await e.createCampaign('boss', { title: 't', brief: 'b', source: '', rate: D, total: 5 * D }), id = e.join('a', k); e.posted('a', id, { video: 'v', title: 'x', channel: 'y', answer: 'later' }); assert.equal(store.get('SELECT tries n FROM clips WHERE id=?', id).n, 12)
   for (let i = 0; i < 12; i++) { t.now += 61_000; await e.tick(); await new Promise(setImmediate) } assert.equal(store.get('SELECT status s FROM clips WHERE id=?', id).s, 'earning') })
+const spend = (w, total, o = {}) => w.engine.createCampaign('boss', { title: 't', brief: 'b', source: '', rate: D, total: total * D, pay: true, ...o })
+test('a host needs money first: free test money pays before the wallet, and what nobody earned comes back', async () => {
+  const w = world(), f = () => w.engine.funds('boss').free, b = () => w.engine.balance('boss'); let in1 = 'Open'
+  await assert.rejects(spend(w, 20), /Add money/); w.engine.takeGift('boss'); assert.throws(() => w.engine.takeGift('boss'), /already got/); assert.equal(f(), 100 * D); assert.equal(b(), 0)
+  Object.assign(w.money, { canEnter: async () => 60 * D, askFor: async p => 'fib' + p.amount, arrived: async () => in1 })
+  await assert.rejects(w.engine.deposit('boss', 61 * D), /up to \$60/); const d = await w.engine.deposit('boss', 50 * D); assert.equal((await w.engine.deposit('boss', 50 * D)).id, d.id)
+  await w.engine.watchDeposits(); assert.equal(b(), 0); in1 = 'Paid'; await w.engine.watchDeposits(); await w.engine.watchDeposits(); assert.equal(b(), 50 * D); assert.equal(w.engine.depositOf('boss', d.id).state, 'paid'); assert.throws(() => w.engine.depositOf('other', d.id), /doesn’t exist/)
+  await assert.rejects(w.engine.withdraw('boss', d.invoice, D), /adding money/)
+  const k = await spend(w, 108, { spots: 10 }); assert.equal(f(), 0); assert.equal(b(), 42 * D); await assert.rejects(spend(w, 43), /You have \$42.00/)
+  assert.throws(() => w.engine.takeGift('boss'), /already got/) // used up, but not a day later yet
+  w.engine.addSample('a', k, 'honest', go); await w.run(90_000); assert.equal(b(), 42 * D)
+  assert.equal(w.engine.closeCampaign('boss', k).back, 108 * D - 9.4 * 1.08 * D); assert.equal(b(), 50 * D); assert.equal(f(), 100 * D - 9.4 * 1.08 * D) })
+test('two campaigns started at the same moment can’t spend the same money', async () => {
+  const w = world(); w.engine.takeGift('boss'); const r = await Promise.allSettled([spend(w, 80), spend(w, 80)]); assert.deepEqual(r.map(x => x.status), ['fulfilled', 'rejected']); assert.equal(w.engine.funds('boss').free, 20 * D) })
+test('money in a campaign can’t also be withdrawn, and earnings can pay for a campaign', async () => {
+  const w = world(), k = await house(w); w.engine.addSample('a', k, 'honest', go); await w.run(90_000); await w.engine.createCampaign('a', { title: 't', brief: 'b', source: '', rate: D, total: 5 * D, pay: true }); assert.equal(w.engine.balance('a'), 4.4 * D)
+  w.money.canReach = async () => true; await assert.rejects(w.engine.withdraw('a', '02' + 'ab'.repeat(32), 5 * D), /more than you have/) })
+test('hosts from before wallets paid for campaigns keep what they had', async () => {
+  const { DatabaseSync } = await import('node:sqlite'), { rmSync } = await import('node:fs'), { tmpdir } = await import('node:os'), file = tmpdir() + '/grevit-old-' + process.pid + '.db', a = openStore(file)
+  for (const [id, total, status] of [['x', 30, 'open'], ['y', 23, 'open'], ['z', 40, 'closed']]) a.run("INSERT INTO campaigns(id,owner,title,brief,source,rate,total,budget,status,created,spots,share) VALUES(?,'h','t','b','',1,?,?,?,1,1,1)", id, total * D, total * D, status); a.close()
+  const raw = new DatabaseSync(file); raw.exec('ALTER TABLE campaigns DROP COLUMN funded; ALTER TABLE campaigns DROP COLUMN free; DROP TABLE deposits'); raw.close()
+  for (let i = 0; i < 2; i++) { const s = openStore(file), e = createEngine({ store: s, money: practiceMoney(), config }); assert.equal(e.funds('h').free, 47 * D); assert.equal(e.balance('h'), 0); s.close() }
+  for (const x of ['', '-wal', '-shm']) rmSync(file + x, { force: true }) })

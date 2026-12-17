@@ -39,6 +39,11 @@ export function fiberMoney({ campaignNode, clipperNode, currency, ckbPerDollar }
     async giveBack(p) { const i = await invoice(p.hash); if (i.status !== 'Cancelled') await rpc(clipperNode, 'cancel_invoice', { payment_hash: p.hash }) },
     // True once the clippers' node has a channel to someone other than our own campaign node, so money can leave.
     async canLeave() { const own = (await rpc(campaignNode, 'node_info')).pubkey; return (await rpc(clipperNode, 'list_channels', {})).channels.some(c => c.pubkey !== own && c.enabled && /^channel_?ready$/i.test(c.state.state_name)) },
+    // Adding money: an invoice on the wallet's own node, paid from any Fiber wallet.
+    async askFor(p) { return (await rpc(clipperNode, 'new_invoice', { amount: hex(coins(p.amount)), currency, description: 'Add money to Grevit', hash_algorithm: 'sha256', payment_preimage: p.preimage, expiry: hex(3600) })).invoice_address },
+    async arrived(hash) { return (await invoice(hash))?.status ?? 'Expired' },
+    // The most that can come in right now: what the other side of our outside channels holds.
+    async canEnter() { const own = (await rpc(campaignNode, 'node_info')).pubkey; return Number((await rpc(clipperNode, 'list_channels', {})).channels.filter(c => c.pubkey !== own && c.enabled && /^channel_?ready$/i.test(c.state.state_name)).reduce((a, c) => { const n = BigInt(c.remote_balance); return n > a ? n : a }, 0n) / perMicro) },
     available: async () => Number(await balance(campaignNode) / perMicro),
     // amount is null when the invoice leaves it open.
     async readInvoice(text) { const { invoice: i } = await rpc(clipperNode, 'parse_invoice', { invoice: text }), c = i.amount == null ? null : BigInt(i.amount)
@@ -57,6 +62,6 @@ export function fiberMoney({ campaignNode, clipperNode, currency, ckbPerDollar }
 }
 export function practiceMoney() {
   const ok = async () => {}
-  return { real: false, network: 'practice mode', pay: ok, lock: ok, release: ok, giveBack: ok, available: async () => 1e6 * USD, canLeave: async () => false,
+  return { real: false, network: 'practice mode', pay: ok, lock: ok, release: ok, giveBack: ok, available: async () => 1e6 * USD, canLeave: async () => false, canEnter: async () => 0, askFor: async () => { throw Error('practice mode') }, arrived: async () => 'Open',
     readInvoice: async () => { throw Error('Withdrawals need real Fiber nodes. This is practice mode.') }, withdraw: async () => false }
 }

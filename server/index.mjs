@@ -56,11 +56,7 @@ function history(clips) {
 const feed = (where, me) => store.all(`SELECT p.kind,p.amount,p.state,COALESCE(p.done,p.created) t,l.title,l.id,l.channel FROM payments p JOIN clips l ON l.id=p.clip JOIN campaigns k ON k.id=l.campaign WHERE ${where}=? AND p.state IN ('paid','locked','returned') ORDER BY t DESC LIMIT 80`, me)
 // Real spots and real campaigns need a person behind them, or one person could take every spot from many browsers.
 const needsPerson = (me, why) => { if (!accounts.userOf(me)) throw new Problem(why) }
-// Online, everyone's budgets come out of one shared test wallet.
-// Online, every host gets the same amount of test money, because all budgets come out of one shared wallet.
-const testLeft = me => config.publicUrl ? Math.max(0, config.publicBudget - sum("SELECT COALESCE(SUM(total),0) s FROM campaigns WHERE owner=? AND status='open'", me)) : null
-const roomFor = (me, more) => { const left = testLeft(me); if (left !== null && more > left) throw new Problem(left < 5 * USD ? 'You’ve used your test money. Close a campaign to get back what wasn’t spent.' : `You have $${Math.floor(left / USD)} of test money left, so use a budget of $${Math.floor(left / USD)} or less.`) }
-const base = me => ({ name: NAME, testLeft: config.publicUrl ? testLeft(me) / USD : null, live: !!config.publicUrl, user: accounts.userOf(me), google: accounts.google, network: money.network, real: money.real, youtube: youtube.ok, youtubeWhy: youtube.why, canPost: !!films, filmMost: config.filmMost, checks: gemini.ok, checksWhy: gemini.ok ? '' : gemini.why, online, problem: online ? engine.problem() : config.publicUrl ? 'Payments are paused for a moment. Nothing is lost, and they continue by themselves.' : 'Fiber isn’t running, so payments are waiting. Open another window in this folder and run: npm run fiber', balance: engine.balance(me),
+const base = me => ({ name: NAME, free: engine.funds(me).free, giftReady: engine.giftReady(me), gift: config.gift, exit, live: !!config.publicUrl, user: accounts.userOf(me), google: accounts.google, network: money.network, real: money.real, youtube: youtube.ok, youtubeWhy: youtube.why, canPost: !!films, filmMost: config.filmMost, checks: gemini.ok, checksWhy: gemini.ok ? '' : gemini.why, online, problem: online ? engine.problem() : config.publicUrl ? 'Payments are paused for a moment. Nothing is lost, and they continue by themselves.' : 'Fiber isn’t running, so payments are waiting. Open another window in this folder and run: npm run fiber', balance: engine.balance(me),
   waiting: sum("SELECT COUNT(*) s FROM clips l JOIN campaigns k ON k.id=l.campaign WHERE k.owner=? AND l.status='pending' AND l.tries=0", me), hosting: sum('SELECT COUNT(*) s FROM campaigns WHERE owner=?', me), clipCount: sum("SELECT COUNT(*) s FROM clips WHERE owner=? AND status!='expired'", me) })
 
 const routes = {
@@ -73,8 +69,8 @@ const routes = {
     for (const p of rows) { if (p.state === 'returned') continue
       const c = clips.get(p.id) ?? { id: p.id, title: p.title, channel: p.channel, video: p.video, campaign: p.campaign, paid: 0, locked: 0 }; c[p.state] += p.amount; clips.set(p.id, c)
       if (p.state === 'locked') { const n = next.get(p.id) ?? { ...c, amount: 0, at: p.release_at }; n.amount += p.amount; n.at = Math.min(n.at, p.release_at); next.set(p.id, n) } }
-    return { ...base(me), exit, earned: sum("SELECT COALESCE(SUM(p.amount),0) s FROM payments p JOIN clips l ON l.id=p.clip WHERE l.owner=? AND p.state='paid'", me), locked: [...next.values()].reduce((a, n) => a + n.amount, 0), out: out.reduce((a, w) => a + w.amount, 0),
-      next: [...next.values()].sort((a, b) => a.at - b.at), clips: [...clips.values()].sort((a, b) => b.paid + b.locked - a.paid - a.locked), feed: [...rows.slice(0, 300), ...out.slice(0, 50).map(w => ({ ...w, state: 'out' }))].sort((a, b) => b.t - a.t) } },
+    return { ...base(me), tied: engine.funds(me).tied, earned: sum("SELECT COALESCE(SUM(p.amount),0) s FROM payments p JOIN clips l ON l.id=p.clip WHERE l.owner=? AND p.state='paid'", me), locked: [...next.values()].reduce((a, n) => a + n.amount, 0), out: out.reduce((a, w) => a + w.amount, 0),
+      next: [...next.values()].sort((a, b) => a.at - b.at), clips: [...clips.values()].sort((a, b) => b.paid + b.locked - a.paid - a.locked), feed: [...rows.slice(0, 300), ...out.slice(0, 50).map(w => ({ ...w, state: 'out' })), ...store.all("SELECT kind,amount,hash,done t FROM deposits WHERE owner=? AND state='paid' ORDER BY done DESC LIMIT 50", me).map(d => ({ ...d, state: 'in' }))].sort((a, b) => b.t - a.t) } },
   'GET /api/host': me => { const ks = store.all('SELECT * FROM campaigns WHERE owner=? ORDER BY created DESC LIMIT 60', me), clips = store.all("SELECT l.* FROM clips l JOIN campaigns k ON k.id=l.campaign WHERE k.owner=? AND l.status NOT IN ('held','expired','declined') ORDER BY l.created DESC LIMIT 200", me)
     return { ...base(me), campaigns: ks.map(k => showCampaign(k, me)), clips: clips.map(c => showClip(c, me)), history: history(clips), feed: feed('k.owner', me) } },
   'GET /api/campaign': (me, q) => { const k = store.get('SELECT * FROM campaigns WHERE id=?', q.get('id') ?? ''); if (!k) throw new Problem('That campaign doesn’t exist.')
@@ -92,19 +88,22 @@ const routes = {
   'POST /api/name': (me, _, b) => { needsPerson(me, 'Sign in first.'); accounts.rename(me, clean(b.name, 40, 'your name')); return {} },
   'POST /api/campaign': async (me, _, b) => { needsPerson(me, 'Sign in to host a campaign.'); const source = typeof b.source === 'string' && b.source.trim() ? clean(b.source, 300, 'the link') : ''; if (source && (!/^https:\/\/[^\s]+$/.test(source) || !URL.canParse(source))) throw new Problem('The link has to start with https://')
     if (sum("SELECT COUNT(*) s FROM campaigns WHERE owner=? AND status='open'", me) >= 5) throw new Problem('Close one of your campaigns first. You can run five at a time.')
-    roomFor(me, dollars(b.total, 5, 500, 'The budget'))
-    return { id: await engine.createCampaign(me, { title: clean(b.title, 70, 'a title'), host: clean(b.host, 40, 'your name'), brief: clean(b.brief, 600, 'what people should do'), source, rate: dollars(b.rate, .25, 10, 'The rate'), total: dollars(b.total, 5, 500, 'The budget'), spots: Number(b.spots) }) } },
-  'POST /api/sample-campaign': async me => { if (config.publicUrl && sum("SELECT COUNT(*) s FROM campaigns WHERE owner=? AND sample=1", me) >= 3) throw new Problem('You already have sample campaigns. Open one of those.'); roomFor(me, 0); return { id: await engine.sampleCampaign(me) } },
-  'POST /api/close': (me, _, b) => { engine.closeCampaign(me, String(b.id)); return {} },
+    return { id: await engine.createCampaign(me, { pay: true, title: clean(b.title, 70, 'a title'), host: clean(b.host, 40, 'your name'), brief: clean(b.brief, 600, 'what people should do'), source, rate: dollars(b.rate, .25, 10, 'The rate'), total: dollars(b.total, 5, 500, 'The budget'), spots: Number(b.spots) }) } },
+  'POST /api/sample-campaign': async me => { if (config.publicUrl && sum("SELECT COUNT(*) s FROM campaigns WHERE owner=? AND sample=1", me) >= 3) throw new Problem('You already have sample campaigns. Open one of those.'); return { id: await engine.sampleCampaign(me) } },
+  'POST /api/close': (me, _, b) => engine.closeCampaign(me, String(b.id)),
   'POST /api/join': (me, _, b) => { const k = store.get('SELECT owner FROM campaigns WHERE id=?', String(b.campaign)); if (k?.owner === 'house') throw new Problem('This is a sample campaign. Use a sample video here.'); needsPerson(me, 'Sign in to take a spot.'); return { id: engine.join(me, String(b.campaign)) } },
   'POST /api/leave': (me, _, b) => { engine.leave(me, String(b.id)); films?.drop(String(b.id)); return {} },
   'POST /api/link': async (me, _, b) => { await engine.submitLink(me, String(b.id), clean(b.link, 200, 'a link to your video')); films?.drop(String(b.id)); return {} },
   'POST /api/film-about': (me, _, b) => { if (!films) throw new Problem('Posting isn’t set up on this server.'); films.describe(me, String(b.id), b); return {} },
   'POST /api/film-go': (me, _, b) => { if (!films) throw new Problem('Posting isn’t set up on this server.'); films.go(me, String(b.id)); return {} },
   'POST /api/stop': (me, _, b) => { engine.stop(me, String(b.id)); return {} },
-  'POST /api/add-money': async (me, _, b) => { roomFor(me, dollars(b.total, 5, 500, 'The amount')); await engine.addMoney(me, String(b.id), dollars(b.total, 5, 500, 'The amount')); return {} },
+  'POST /api/add-money': async (me, _, b) => { await engine.addMoney(me, String(b.id), dollars(b.total, 5, 500, 'The amount'), true); return {} },
   'POST /api/sample-clip': (me, _, b) => { const k = store.get('SELECT owner FROM campaigns WHERE id=?', String(b.campaign)); if (k?.owner !== 'house') throw new Problem('Sample clips only work in sample campaigns.'); return { id: engine.addSample(me, String(b.campaign), b.kind === 'fake' ? 'fake' : b.kind === 'steady' ? 'steady' : 'honest') } },
   'POST /api/decide': (me, _, b) => { engine.decide(me, String(b.id), b.yes === true); return {} },
+  // Adding money to the wallet: free test money, or an invoice to pay from any Fiber wallet.
+  'POST /api/gift': me => { needsPerson(me, 'Sign in to get free test money.'); return engine.takeGift(me) },
+  'POST /api/deposit': (me, _, b) => { needsPerson(me, 'Sign in to add money.'); if (!money.real) throw new Problem('Adding money over Fiber needs real Fiber nodes. This is practice mode.'); return engine.deposit(me, dollars(b.amount, 1, 500, 'The amount')) },
+  'GET /api/deposit': (me, q) => engine.depositOf(me, q.get('id') ?? ''),
   'POST /api/target': async (me, _, b) => { const t = await engine.readTarget(clean(b.to, 3000, 'a Fiber invoice or wallet ID')); return { amount: t.amount } },
   'POST /api/withdraw': (me, _, b) => engine.withdraw(me, clean(b.to, 3000, 'a Fiber invoice or wallet ID'), Number.isFinite(b.cents) && b.cents > 0 ? Math.round(b.cents) * USD / 100 : null)
 }
@@ -124,7 +123,7 @@ const server = createServer(async (req, res) => {
   const send = (code, data, type = 'application/json', extra = {}) => { res.writeHead(code, { ...HEADERS, 'content-type': type, ...extra }); res.end(data) }
   try {
     const url = new URL(req.url, 'http://x'), route = routes[`${req.method} ${url.pathname}`]
-    if (url.pathname === '/healthz') return send(200, JSON.stringify({ ok: true, fiber: money.real && online }), undefined, { 'cache-control': 'no-store' })
+    if (url.pathname === '/healthz') return send(200, JSON.stringify({ ok: true, fiber: money.real && online, out: exit, takesIn: room }), undefined, { 'cache-control': 'no-store' })
     if (req.method !== 'GET') slowDown(req, url.pathname)
     if (route) {
       // A browser that isn't signed in gets a private key in a cookie, so people can look around first.
@@ -177,9 +176,9 @@ const server = createServer(async (req, res) => {
 // Sample campaigns, so the app is never empty. Every one is labelled as a sample on screen.
 const samples = [['Kemi Sole', 'My new single, “Run It Back”', 'Dance, sing along or just react to the chorus.\n15 to 40 seconds, with the song playing.', 1.5], ['Bayo’s Kitchen', 'Try our pepper sauce', 'Put it on anything and say what you really think.\nShow the bottle once.', 1], ['Lantern', 'The study app that nags you', 'Show how you study, and where the app helps or annoys you.\n20 to 45 seconds.', .75], ['Ada plays late', 'Guess how this boss fight ends', 'Watch the clip, then film your guess and your reaction.', 2]]
 store.run(`UPDATE campaigns SET status='closed' WHERE owner='house' AND title NOT IN (${samples.map(() => '?').join()})`, ...samples.map(s => s[1]))
-let online = true, exit = false
+let online = true, exit = false, room = 0 // room: the most dollars one payment can bring in right now
 async function checkUp() {
-  const funds = await money.available().catch(() => -1); online = funds > 0; exit = online && await money.canLeave().catch(() => false); if (!online) return
+  const funds = await money.available().catch(() => -1); online = funds > 0; exit = online && await money.canLeave().catch(() => false); room = online ? Math.floor(await money.canEnter().catch(() => 0) / USD) : 0; if (!online) return
   for (const k of store.all("SELECT * FROM campaigns WHERE owner='house' AND status='open'")) if (!engine.spotsLeft(k)) engine.closeCampaign('house', k.id) // full, so a fresh one opens
   for (const [host, title, brief, rate] of samples) if (!store.get("SELECT 1 FROM campaigns WHERE owner='house' AND status='open' AND title=?", title)) await engine.createCampaign('house', { host, title, brief, rate: rate * USD, total: 108 * USD, spots: 10, source: '', sample: 1 }).catch(e => console.log('Sample campaign skipped:', e.message))
 }
@@ -187,6 +186,7 @@ await checkUp(); if (!online) console.log('Fiber isn’t running yet. Start it i
 setInterval(checkUp, 10_000)
 let last = 0
 setInterval(() => engine.tick(), 400)
+setInterval(() => { if (online) engine.watchDeposits() }, 1500)
 setInterval(() => { if (Date.now() - last > 30_000) { last = Date.now(); engine.resumeWithdrawals() } }, 5000)
 server.requestTimeout = 15 * 60_000 // a long video on a slow connection
 server.listen(config.port, () => console.log(`Open http://localhost:${config.port}  (${money.network}${config.youtubeKey ? '' : ', YouTube not connected'})`))

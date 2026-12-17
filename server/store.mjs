@@ -18,16 +18,22 @@ export function openStore(file) {
     preimage TEXT NOT NULL, hash TEXT NOT NULL UNIQUE, state TEXT NOT NULL, created INTEGER NOT NULL, release_at INTEGER, done INTEGER);
   CREATE INDEX IF NOT EXISTS payments_clip ON payments(clip, state);
   CREATE TABLE IF NOT EXISTS withdrawals(id TEXT PRIMARY KEY, owner TEXT NOT NULL, amount INTEGER NOT NULL, invoice TEXT NOT NULL UNIQUE, state TEXT NOT NULL, created INTEGER NOT NULL);
+  CREATE TABLE IF NOT EXISTS deposits(id TEXT PRIMARY KEY, owner TEXT NOT NULL, kind TEXT NOT NULL, amount INTEGER NOT NULL, invoice TEXT, hash TEXT UNIQUE, state TEXT NOT NULL, created INTEGER NOT NULL, done INTEGER);
+  CREATE INDEX IF NOT EXISTS deposits_owner ON deposits(owner, state);
   CREATE TABLE IF NOT EXISTS points(clip TEXT NOT NULL, t INTEGER NOT NULL, views INTEGER NOT NULL, paid INTEGER NOT NULL, locked INTEGER NOT NULL);
   CREATE INDEX IF NOT EXISTS points_clip ON points(clip, t);`)
   // Columns added later, so an older database keeps working.
-  const add = (table, name, kind) => { if (!db.prepare(`PRAGMA table_info(${table})`).all().some(c => c.name === name)) db.exec(`ALTER TABLE ${table} ADD COLUMN ${name} ${kind}`) }
+  const add = (table, name, kind) => { const isNew = !db.prepare(`PRAGMA table_info(${table})`).all().some(c => c.name === name); if (isNew) db.exec(`ALTER TABLE ${table} ADD COLUMN ${name} ${kind}`); return isNew }
   add('campaigns', 'spots', 'INTEGER NOT NULL DEFAULT 0')  // how many people can join
   add('campaigns', 'share', 'INTEGER NOT NULL DEFAULT 0')  // the most one of them can earn
   add('clips', 'checked', 'INTEGER NOT NULL DEFAULT 0')    // 1: the automatic check said yes, so the host can still stop it on the first day
   add('clips', 'note', "TEXT NOT NULL DEFAULT ''")          // why the automatic check left it to the host
   add('clips', 'tries', 'INTEGER NOT NULL DEFAULT 0')      // automatic checks still allowed for a pasted link
   add('clips', 'check_at', 'INTEGER NOT NULL DEFAULT 0')
+  add('campaigns', 'free', 'INTEGER NOT NULL DEFAULT 0')   // how much of `total` came from free test money; the rest came from the host's wallet
+  // 1: the host paid for this campaign. Samples, and campaigns that closed before wallets paid for them, stay 0.
+  if (add('campaigns', 'funded', 'INTEGER NOT NULL DEFAULT 0')) db.exec(`UPDATE campaigns SET funded=1, free=total WHERE status='open' AND sample=0 AND owner!='house';
+    INSERT INTO deposits(id,owner,kind,amount,state,created,done) SELECT lower(hex(randomblob(8))), owner, 'gift', MAX(100000000, SUM(total)), 'paid', MIN(created), MIN(created) FROM campaigns WHERE funded=1 GROUP BY owner`)
   db.exec('UPDATE campaigns SET spots=MAX(1, budget/2000000) WHERE spots=0; UPDATE campaigns SET share=budget/spots WHERE share=0')
   const cache = new Map(), q = sql => { if (!cache.has(sql)) cache.set(sql, db.prepare(sql)); return cache.get(sql) }
   return {

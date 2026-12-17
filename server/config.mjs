@@ -10,7 +10,7 @@ export const config = {
   port: Number(env.PORT || 3000),
   // The address people use once Grevit is online, like https://grevit.example.com. Empty means this computer only.
   publicUrl,
-  publicBudget: 100 * USD,         // online, the most test money one person can have in open campaigns, so nobody empties the shared wallet
+  gift: 100 * USD, giftAgain: 24 * HOUR, // free test money for hosts: how much, and how long until someone who used it up can get more
   filmMost: (publicUrl ? 400 : 1024) * 1024 ** 2, // the biggest video someone can add
   filmSpace: publicUrl ? 800 * 1024 ** 2 : Infinity, // how much disk all waiting videos may use together
   filmFolder: env.FILMS_DIR || '', // empty means next to the records
