@@ -18,7 +18,7 @@ export function studio({ biggest: most1, box, clip, icon, esc, api, art, paste, 
     forget(); locked = false
     box.innerHTML = `<div class="make pick1">${request}
       <section class="drop"><div class="wall" aria-hidden="true">${art(name, 96, 56)}</div><div class="inner"><div class="shapes" aria-hidden="true"><span class="tall">${art(name, 18, 32)}</span><span class="wide">${art(name + 'wide', 48, 27)}</span><i>${icon('upload')}</i></div><h2>${touch ? 'Add your video' : 'Drop your video here'}</h2><p class="quiet">Upright or sideways, up to 15 minutes</p><div class="btns"><button class="btn" data-pick>Choose a video</button>${touch ? `<button class="btn plain" data-film>${icon('video')}Film one</button>` : ''}</div><p class="error" id="oops" role="alert" hidden></p></div></section>
-      <div class="grid side1"><section class="card pad"><label class="f" for="views" style="margin:0">What your views pay</label><p class="big num" id="pay"></p><p class="quiet small num" id="per"></p><input type="range" id="views" min="0" max="${most}" step="any" value="${Math.round(most * .6)}"><div class="bar" id="parts"><i class="solid"></i><i class="stripe"></i></div><div class="key num" id="split"></div></section><details class="card"><summary>Already posted it? Paste the link</summary><div class="pad">${paste}</div></details><p><button class="text" data-leave>Give up this spot</button></p></div><input type="file" id="file" accept="video/*" hidden></div>`
+      <div class="grid side1"><section class="card pad"><label class="f" for="views" style="margin:0">What your views pay</label><p class="big num" id="pay"></p><p class="quiet small num" id="per"></p><input type="range" id="views" min="0" max="${most}" step="any" value="${Math.round(most * .6)}"><div class="bar" id="parts"><i class="solid"></i><i class="stripe"></i></div><div class="key num" id="split"></div></section><details class="card"><summary>Already posted it? Paste the link</summary><div class="pad">${paste()}</div></details><p><button class="text" data-leave>Give up this spot</button></p></div><input type="file" id="file" accept="video/*" hidden></div>`
     says(problem); slide()
   }
   function slide() {
@@ -80,6 +80,12 @@ export function studio({ biggest: most1, box, clip, icon, esc, api, art, paste, 
     const r = $('.ring'), s = $('.work span'); r.classList.toggle('spin', part == null); r.style.setProperty('--p', at); r.firstChild.textContent = word; if (s.textContent !== text) s.textContent = text
   }
   function stopAt(heading, text, buttons, more = '') { hold(true); $('#over').innerHTML = `<div class="work"><b class="say">${heading}</b><span>${text}</span></div>`; acts(buttons); $('#acts').insertAdjacentHTML('beforeend', more) }
+  // Google warns people about apps it hasn't reviewed, so nobody is sent there without knowing, and there is another way.
+  function ways() {
+    stopAt('Your video is ready', 'Choose how to post it.', '', `<section class="card pad way"><b>Let Grevit post it</b><p class="quiet small">Google will show a warning first, because it hasn’t reviewed Grevit yet. Press <b>Advanced</b>, then <b>Go to ${esc(location.host)}</b>. We can only upload. We can’t see or delete anything.</p><a class="btn" href="/youtube?id=${clip.id}">Connect YouTube</a></section>
+      <section class="card pad way"><b>Post it yourself</b><p class="quiet small">No Google permission needed. Post it on YouTube like you always do, then paste the link.</p><button class="btn plain" data-self>Post it myself</button></section><p><button class="text" data-change>Change video</button></p>`)
+  }
+  function self() { $('#acts').innerHTML = `<section class="card pad way"><b>Post it yourself</b>${paste(about.description)}</section><p><button class="text" data-ways>Go back</button></p>`; $('#acts').scrollIntoView({ block: 'nearest', behavior: 'smooth' }) }
   async function post() {
     read(); says(); if (!about.title) { $('#name').focus(); return says('Add a title.') }
     work('Getting ready')
@@ -95,8 +101,7 @@ export function studio({ biggest: most1, box, clip, icon, esc, api, art, paste, 
     if (gone) return; if (d.status !== 'held') return done(); const f = d.film
     if (!f) return choose('That video isn’t here anymore. Add it again.')
     if (f.step === 'no') return stopAt('This doesn’t match yet', esc(f.why), '<button class="btn plain" data-go-on>Ask the host</button><button class="btn" data-change>Change video</button>')
-    if (f.step === 'connect') return stopAt('Your video is ready', 'Connect YouTube so Grevit can post it. Grevit can only upload, nothing else.', change + `<a class="btn" href="/youtube?id=${clip.id}">Connect YouTube</a>`,
-      `<p class="hint">Google may say it hasn’t checked Grevit yet. Press Advanced, then continue.</p><details class="card"><summary>Rather post it yourself? Paste the link</summary><div class="pad">${paste}</div></details>`)
+    if (f.step === 'connect') return ways()
     if (f.step === 'stuck') return stopAt('It isn’t posted yet', esc(f.why), change + '<button class="btn" data-go-on>Try again</button>')
     work(f.step === 'posting' ? 'Posting to YouTube' : 'Checking it against the request'); asking = setTimeout(follow, 900)
   }
@@ -104,7 +109,7 @@ export function studio({ biggest: most1, box, clip, icon, esc, api, art, paste, 
   const open = (id, camera) => { const f = $(id); camera ? f.setAttribute('capture', 'environment') : f.removeAttribute('capture'); f.click() }
   box.addEventListener('click', async e => {
     const hit = s => e.target.closest(s)
-    if (hit('[data-film]')) open('#file', true); if (hit('[data-pick]')) open('#file'); if (hit('[data-change]')) { locked = false; open('#file') } if (hit('[data-own]')) open('#pic'); if (hit('[data-post]')) post()
+    if (hit('[data-film]')) open('#file', true); if (hit('[data-pick]')) open('#file'); if (hit('[data-change]')) { locked = false; open('#file') } if (hit('[data-own]')) open('#pic'); if (hit('[data-post]')) post(); if (hit('[data-self]')) self(); if (hit('[data-ways]')) ways()
     const s = hit('[data-still]'); if (s) { const x = stills[s.dataset.still] ?? null; if (x?.own && x === still) open('#pic'); else { still = x; strip() } } // a second press on your own picture swaps it
     if (hit('#still')) { $('#still').hidden = true; $('video').play() }
     const go = hit('[data-go-on]'); if (go) { go.disabled = true; try { await api('film-go', { id: clip.id }); follow() } catch (x) { go.disabled = false; says(x.message) } }
