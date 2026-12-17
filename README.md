@@ -5,6 +5,8 @@
 <p align="center">
   <a href="https://grevitapp.com"><b>Try it</b></a>
   &nbsp;&nbsp;&nbsp;
+  <a href="https://youtu.be/wInYoMPtfG8"><b>Watch the video</b></a>
+  &nbsp;&nbsp;&nbsp;
   <a href="https://grevitapp.com/docs"><b>Read the docs</b></a>
   &nbsp;&nbsp;&nbsp;
   <a href="https://grevitapp.com/docs/brand"><b>See the brand</b></a>

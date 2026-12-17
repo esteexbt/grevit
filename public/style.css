@@ -1573,9 +1573,6 @@ html:has(.bare) {
   gap: calc(28px * var(--u));
   padding: calc(26px * var(--u)) calc(32px * var(--u));
 }
-.door .logo {
-  height: 28px;
-}
 .door > a {
   align-self: flex-start;
 }
